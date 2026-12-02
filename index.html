@@ -85,35 +85,37 @@
 
             <div class="hero__base">
                 <p class="hero__paragrafo" data-hero-meta>Codificando o futuro através de experiências digitais imersivas e responsivas.</p>
-                <a class="botao botao--claro" href="#projetos" data-hero-meta>
+                <a class="botao botao--claro" href="#projetos" data-hero-meta data-magnetico>
                     Iniciar Projeto
                     <svg class="botao__icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
                 </a>
             </div>
         </section>
 
-        <!-- FAIXA -->
-        <div class="faixa">
-            <ul class="faixa__lista">
-                <li class="faixa__item">EXPERIÊNCIAS IMERSIVAS</li>
-                <li class="faixa__item">ALTA PERFORMANCE</li>
-                <li class="faixa__item">DESIGN DE CONVERSÃO</li>
-                <li class="faixa__item">TECNOLOGIA WEB</li>
-            </ul>
+        <!-- FAIXA: corre com a rolagem e acelera com a velocidade dela -->
+        <div class="faixa faixa--estatica" data-faixa>
+            <div class="faixa__trilho" data-faixa-trilho>
+                <ul class="faixa__lista">
+                    <li class="faixa__item">EXPERIÊNCIAS IMERSIVAS</li>
+                    <li class="faixa__item">ALTA PERFORMANCE</li>
+                    <li class="faixa__item">DESIGN DE CONVERSÃO</li>
+                    <li class="faixa__item">TECNOLOGIA WEB</li>
+                </ul>
+            </div>
         </div>
 
         <!-- MANIFESTO -->
         <section class="manifesto" id="sobre" aria-label="Sobre">
             <div class="manifesto__grade">
-                <code class="manifesto__codigo">import Designer from 'Visão';</code>
+                <code class="manifesto__codigo" data-codigo>import Designer from 'Visão';</code>
 
-                <figure class="manifesto__foto">
+                <figure class="manifesto__foto" data-manifesto-foto>
                     <img class="manifesto__img" src="https://i.ibb.co/JFSkS3Nt/a2-JPG.png" alt="Caíque Alonso em retrato para o manifesto" width="800" height="1000" loading="lazy" decoding="async" data-parallax-img>
                 </figure>
 
                 <p class="manifesto__frase" data-manifesto-frase>Desenvolvedor focado em inovação visual. Sou Caíque Alonso. Minha missão é ir além do código básico. Busco a intersecção perfeita entre conversão e design. Transformo ideias em interfaces vivas.</p>
 
-                <a class="botao botao--escuro manifesto__botao" href="#contato">
+                <a class="botao botao--escuro manifesto__botao" href="#contato" data-manifesto-botao data-magnetico>
                     Faça seu orçamento
                     <svg class="botao__icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </a>
@@ -121,45 +123,55 @@
         </section>
 
         <!-- PROJETOS -->
-        <section class="projetos" id="projetos" aria-label="Projetos">
+        <section class="projetos" id="projetos" aria-label="Projetos" data-projetos>
+            <div class="cursor-projeto" aria-hidden="true" data-cursor-projeto>
+                <svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg>
+            </div>
+
             <article class="projeto" aria-labelledby="projeto-1-titulo" data-projeto>
-                <a class="projeto__janela" href="https://espacomotivaacao.netlify.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-projeto-janela>
-                    <img class="projeto__img" src="https://i.ibb.co/HT0hfPRK/Captura-de-tela-2026-03-28-212042.png" alt="Página inicial do site Espaço MotivaAção, plataforma de psicopedagogia" width="1440" height="900" loading="lazy" decoding="async" data-projeto-img>
-                </a>
-                <div class="projeto__legenda">
-                    <span class="projeto__numero">01</span>
-                    <h2 class="projeto__titulo" id="projeto-1-titulo" data-viva><a href="https://espacomotivaacao.netlify.app/" target="_blank" rel="noopener">Espaço MotivaAção</a></h2>
-                    <p class="projeto__descricao">Plataforma imersiva de Psicopedagogia. Foco em clareza, confiança e captação de leads.</p>
-                    <a class="projeto__seta" href="https://espacomotivaacao.netlify.app/" target="_blank" rel="noopener" aria-label="Abrir o site Espaço MotivaAção em nova aba">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+                <div class="projeto__painel" data-projeto-painel>
+                    <div class="projeto__info">
+                        <span class="projeto__numero">01</span>
+                        <h2 class="projeto__titulo" id="projeto-1-titulo" data-viva><a href="https://espacomotivaacao.netlify.app/" target="_blank" rel="noopener">Espaço MotivaAção</a></h2>
+                        <p class="projeto__descricao">Plataforma imersiva de Psicopedagogia. Foco em clareza, confiança e captação de leads.</p>
+                        <a class="projeto__seta" data-magnetico href="https://espacomotivaacao.netlify.app/" target="_blank" rel="noopener" aria-label="Abrir o site Espaço MotivaAção em nova aba">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+                        </a>
+                    </div>
+                    <a class="projeto__janela" href="https://espacomotivaacao.netlify.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-projeto-janela>
+                        <img class="projeto__img" src="https://i.ibb.co/HT0hfPRK/Captura-de-tela-2026-03-28-212042.png" alt="Página inicial do site Espaço MotivaAção, plataforma de psicopedagogia" width="1440" height="900" loading="lazy" decoding="async" data-projeto-img>
                     </a>
                 </div>
             </article>
 
             <article class="projeto" aria-labelledby="projeto-2-titulo" data-projeto>
-                <a class="projeto__janela" href="https://medemarcenaria.netlify.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-projeto-janela>
-                    <img class="projeto__img" src="https://i.ibb.co/mV9h6fqc/Captura-de-tela-2026-03-28-210550.png" alt="Página inicial do site Mede Marcenaria, marcenaria de alto padrão" width="1440" height="900" loading="lazy" decoding="async" data-projeto-img>
-                </a>
-                <div class="projeto__legenda">
-                    <span class="projeto__numero">02</span>
-                    <h2 class="projeto__titulo" id="projeto-2-titulo" data-viva><a href="https://medemarcenaria.netlify.app/" target="_blank" rel="noopener">Mede Marcenaria</a></h2>
-                    <p class="projeto__descricao">Sofisticação em madeira traduzida para pixels. Design focado em produto.</p>
-                    <a class="projeto__seta" href="https://medemarcenaria.netlify.app/" target="_blank" rel="noopener" aria-label="Abrir o site Mede Marcenaria em nova aba">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+                <div class="projeto__painel" data-projeto-painel>
+                    <div class="projeto__info">
+                        <span class="projeto__numero">02</span>
+                        <h2 class="projeto__titulo" id="projeto-2-titulo" data-viva><a href="https://medemarcenaria.netlify.app/" target="_blank" rel="noopener">Mede Marcenaria</a></h2>
+                        <p class="projeto__descricao">Sofisticação em madeira traduzida para pixels. Design focado em produto.</p>
+                        <a class="projeto__seta" data-magnetico href="https://medemarcenaria.netlify.app/" target="_blank" rel="noopener" aria-label="Abrir o site Mede Marcenaria em nova aba">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+                        </a>
+                    </div>
+                    <a class="projeto__janela" href="https://medemarcenaria.netlify.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-projeto-janela>
+                        <img class="projeto__img" src="https://i.ibb.co/mV9h6fqc/Captura-de-tela-2026-03-28-210550.png" alt="Página inicial do site Mede Marcenaria, marcenaria de alto padrão" width="1440" height="900" loading="lazy" decoding="async" data-projeto-img>
                     </a>
                 </div>
             </article>
 
             <article class="projeto" aria-labelledby="projeto-3-titulo" data-projeto>
-                <a class="projeto__janela" href="https://emilylopesportfoliofotografia.netlify.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-projeto-janela>
-                    <img class="projeto__img" src="https://i.ibb.co/B5HNGsWr/Captura-de-tela-2026-03-28-211221.png" alt="Página inicial do site Emily Lopes Fotografia, portfólio de fotografia" width="1440" height="900" loading="lazy" decoding="async" data-projeto-img>
-                </a>
-                <div class="projeto__legenda">
-                    <span class="projeto__numero">03</span>
-                    <h2 class="projeto__titulo" id="projeto-3-titulo" data-viva><a href="https://emilylopesportfoliofotografia.netlify.app/" target="_blank" rel="noopener">Emily Lopes Fotografia</a></h2>
-                    <p class="projeto__descricao">Uma ode digital à precisão fotográfica. Layout desenhado como um visor óptico de alta resolução.</p>
-                    <a class="projeto__seta" href="https://emilylopesportfoliofotografia.netlify.app/" target="_blank" rel="noopener" aria-label="Abrir o site Emily Lopes Fotografia em nova aba">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+                <div class="projeto__painel" data-projeto-painel>
+                    <div class="projeto__info">
+                        <span class="projeto__numero">03</span>
+                        <h2 class="projeto__titulo" id="projeto-3-titulo" data-viva><a href="https://emilylopesportfoliofotografia.netlify.app/" target="_blank" rel="noopener">Emily Lopes Fotografia</a></h2>
+                        <p class="projeto__descricao">Uma ode digital à precisão fotográfica. Layout desenhado como um visor óptico de alta resolução.</p>
+                        <a class="projeto__seta" data-magnetico href="https://emilylopesportfoliofotografia.netlify.app/" target="_blank" rel="noopener" aria-label="Abrir o site Emily Lopes Fotografia em nova aba">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+                        </a>
+                    </div>
+                    <a class="projeto__janela" href="https://emilylopesportfoliofotografia.netlify.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-projeto-janela>
+                        <img class="projeto__img" src="https://i.ibb.co/B5HNGsWr/Captura-de-tela-2026-03-28-211221.png" alt="Página inicial do site Emily Lopes Fotografia, portfólio de fotografia" width="1440" height="900" loading="lazy" decoding="async" data-projeto-img>
                     </a>
                 </div>
             </article>
@@ -218,11 +230,32 @@
         </section>
     </main>
 
-    <footer class="rodape">
-        <p class="rodape__direitos">© 2026, CAÍQUE ALONSO.</p>
-        <a class="rodape__topo" href="#inicio" aria-label="Voltar ao topo">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-        </a>
+    <footer class="rodape" data-rodape>
+        <div class="rodape__colunas">
+            <nav class="rodape__bloco" aria-label="Rodapé">
+                <ul class="rodape__lista">
+                    <li><a class="rodape__link" href="#projetos">Projetos</a></li>
+                    <li><a class="rodape__link" href="#sobre">Sobre</a></li>
+                    <li><a class="rodape__link" href="#contato">Contato</a></li>
+                </ul>
+            </nav>
+            <ul class="rodape__lista rodape__bloco">
+                <li><a class="rodape__link" href="#" data-link="whatsapp">WhatsApp</a></li>
+                <li><a class="rodape__link" href="#" data-link="instagram">Instagram</a></li>
+                <li><a class="rodape__link" href="#" data-link="linkedin">LinkedIn</a></li>
+            </ul>
+            <a class="rodape__topo" href="#inicio" aria-label="Voltar ao topo" data-magnetico>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            </a>
+        </div>
+
+        <p class="rodape__assinatura" aria-hidden="true" data-ajuste="bloco" data-viva data-assinatura>
+            <span class="rodape__linha" data-linha><span>Caíque Alonso</span></span>
+        </p>
+
+        <div class="rodape__base">
+            <p class="rodape__direitos">© 2026, CAÍQUE ALONSO.</p>
+        </div>
     </footer>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
