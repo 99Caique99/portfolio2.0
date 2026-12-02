@@ -1,345 +1,590 @@
-        gsap.registerPlugin(ScrollTrigger);
+/* ==========================================================================
+   Caíque Alonso — "Da prancheta ao ar"
+   ========================================================================== */
 
-        const rolagemSuave = new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
-        rolagemSuave.on('scroll', ScrollTrigger.update);
-        gsap.ticker.add((tempo) => rolagemSuave.raf(tempo * 1000));
-        gsap.ticker.lagSmoothing(0);
+/* Links das redes sociais: troque '#' pelos endereços reais. */
+const LINKS = {
+    whatsapp: '#',
+    instagram: '#',
+    linkedin: '#'
+};
 
-        let c = 45;
-        
-        function drawMask(){
-            document.documentElement.style.setProperty('--direction', c++ + 'deg');
-            requestAnimationFrame(drawMask);
-        }
-        requestAnimationFrame(drawMask);
+const raiz = document.documentElement;
+const MQ_REDUZIDO = '(prefers-reduced-motion: reduce)';
+const MQ_DESKTOP = '(min-width: 1024px)';
+const MQ_MOBILE = '(max-width: 1023.98px)'; // gsap.matchMedia só chama a função se ao menos uma condição casar
+let lenis = null;
 
-        let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+const limitar = (valor, min, max) => Math.min(max, Math.max(min, valor));
 
-        if(window.innerWidth >= 1024) {
-            const cursorPrincipal = document.createElement('div');
-            cursorPrincipal.className = 'cursor-principal ponto-rastro';
-            document.body.appendChild(cursorPrincipal);
-
-            const trilha = [];
-            const numeroDePontos = 8;
-            for(let i = 0; i < numeroDePontos; i++) {
-                let div = document.createElement('div');
-                div.className = 'ponto-rastro';
-                div.style.opacity = 1 - (i / numeroDePontos);
-                div.style.transform = `scale(${1 - (i / numeroDePontos)})`;
-                div.style.zIndex = 99990 - i;
-                document.body.appendChild(div);
-                trilha.push({el: div, x: window.innerWidth/2, y: window.innerHeight/2});
-            }
-
-            document.addEventListener('mousemove', (e) => {
-                mouseX = e.clientX; mouseY = e.clientY;
-                gsap.to(cursorPrincipal, { x: mouseX, y: mouseY, duration: 0 });
-            });
-
-            gsap.ticker.add(() => {
-                let currentX = mouseX;
-                let currentY = mouseY;
-                for(let i = 0; i < numeroDePontos; i++) {
-                    trilha[i].x += (currentX - trilha[i].x) * 0.3;
-                    trilha[i].y += (currentY - trilha[i].y) * 0.3;
-                    gsap.set(trilha[i].el, { x: trilha[i].x, y: trilha[i].y });
-                    currentX = trilha[i].x;
-                    currentY = trilha[i].y;
-                }
-            });
-
-            document.addEventListener('mouseover', (e) => {
-                if (e.target.closest('.elemento-com-interacao') || e.target.closest('a') || e.target.closest('button') || e.target.closest('.titulo-principal span')) {
-                    cursorPrincipal.classList.add('hover-ativo');
-                    trilha.forEach(p => p.el.style.display = 'none');
-                } else {
-                    cursorPrincipal.classList.remove('hover-ativo');
-                    trilha.forEach(p => p.el.style.display = 'block');
-                }
-            });
-            
-            document.querySelectorAll('.cartao-premium').forEach(cartao => {
-                cartao.addEventListener('mousemove', (e) => {
-                    const rect = cartao.getBoundingClientRect();
-                    const x = e.clientX - rect.left;
-                    const y = e.clientY - rect.top;
-                    const xp = (x / rect.width) * 100;
-                    const yp = (y / rect.height) * 100;
-                    
-                    cartao.style.setProperty('--mouse-x', `${x}px`);
-                    cartao.style.setProperty('--mouse-y', `${y}px`);
-                    cartao.style.setProperty('--mouse-xp', `${xp}%`);
-                    cartao.style.setProperty('--mouse-yp', `${yp}%`);
-                    
-                    const rotX = ((y - (rect.height / 2)) / (rect.height / 2)) * -8; 
-                    const rotY = ((x - (rect.width / 2)) / (rect.width / 2)) * 8;
-                    
-                    gsap.to(cartao, { "--rot-x": `${rotX}deg`, "--rot-y": `${rotY}deg`, duration: 0.3, ease: "power2.out" });
-                });
-                
-                cartao.addEventListener('mouseenter', () => cartao.style.setProperty('--hover-opacity', `1`));
-                cartao.addEventListener('mouseleave', () => {
-                    cartao.style.setProperty('--hover-opacity', `0`);
-                    gsap.to(cartao, { "--rot-x": `0deg`, "--rot-y": `0deg`, duration: 0.8, ease: "elastic.out(1, 0.3)" });
-                });
-            });
-            
-            document.querySelectorAll('.botao-premium').forEach(botao => {
-                botao.addEventListener('mousemove', (e) => {
-                    const rect = botao.getBoundingClientRect();
-                    botao.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-                    botao.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-                });
-            });
-        }
-
-        let animacoesMidia = gsap.matchMedia();
-
-        animacoesMidia.add("(min-width: 1025px)", () => {
-            gsap.fromTo(".animacao-entrada-textos", { y: 100, opacity: 0 }, { y: 0, opacity: 1, duration: 1.5, ease: "power4.out", clearProps: "all" });
-            gsap.fromTo(".animacao-entrada-imagem", { y: 100, opacity: 0 }, { y: 0, opacity: 1, duration: 1.5, ease: "power4.out", delay: 0.2, clearProps: "all" });
-            
-            gsap.fromTo(".animacao-revelar-manifesto", { y: 100, opacity: 0 }, { y: 0, opacity: 1, duration: 1.5, ease: "power4.out", clearProps: "all", scrollTrigger: { trigger: "#secao-manifesto", start: "top 75%" } });
-            gsap.fromTo(".animacao-revelar-manifesto-dir", { y: 100, opacity: 0 }, { y: 0, opacity: 1, duration: 1.5, ease: "power4.out", delay: 0.2, clearProps: "all", scrollTrigger: { trigger: "#secao-manifesto", start: "top 75%" } });
-            
-            gsap.fromTo(".animacao-entrada-cartao", { y: 100, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, duration: 1.5, stagger: 0.15, ease: "power4.out", clearProps: "all", scrollTrigger: { trigger: ".layout-grade-cartoes", start: "top 80%" } });
-            
-            gsap.fromTo(".titulo-animado-rodape, .botao-animado-rodape", { y: 80, opacity: 0 }, { scrollTrigger: { trigger: "footer", start: "top 90%" }, y: 0, opacity: 1, duration: 1.2, ease: "expo.out", stagger: 0.1, clearProps: "all" });
-
-            let proxy = { skew: 0 }, skewSetter = gsap.quickSetter(".elemento-skew", "skewY", "deg"), clamp = gsap.utils.clamp(-5, 5);
-            ScrollTrigger.create({
-                onUpdate: (self) => {
-                    let skew = clamp(self.getVelocity() / -400);
-                    if (Math.abs(skew) > Math.abs(proxy.skew)) {
-                        proxy.skew = skew;
-                        gsap.to(proxy, {skew: 0, duration: 0.8, ease: "power3", overwrite: true, onUpdate: () => skewSetter(proxy.skew)});
-                    }
-                }
-            });
-        });
-
-        animacoesMidia.add("(max-width: 1024px)", () => {
-            gsap.fromTo(".animacao-entrada-textos", 
-                { x: -80, opacity: 0, rotateY: 10 }, 
-                { x: 0, opacity: 1, rotateY: 0, duration: 1.2, ease: "power4.out", clearProps: "all", scrollTrigger: { trigger: "#secao-inicio", start: "top 80%" } }
-            );
-            gsap.fromTo(".animacao-entrada-imagem", 
-                { x: 80, opacity: 0, rotateY: -10 }, 
-                { x: 0, opacity: 1, rotateY: 0, duration: 1.2, ease: "power4.out", delay: 0.1, clearProps: "all", scrollTrigger: { trigger: "#secao-inicio", start: "top 80%" } }
-            );
-            
-            gsap.fromTo(".animacao-revelar-manifesto", 
-                { x: -80, opacity: 0, rotateY: 10 }, 
-                { x: 0, opacity: 1, rotateY: 0, duration: 1.2, ease: "power4.out", clearProps: "all", scrollTrigger: { trigger: "#secao-manifesto", start: "top 85%" } }
-            );
-            gsap.fromTo(".animacao-revelar-manifesto-dir", 
-                { x: 80, opacity: 0, rotateY: -10 }, 
-                { x: 0, opacity: 1, rotateY: 0, duration: 1.2, ease: "power4.out", delay: 0.1, clearProps: "all", scrollTrigger: { trigger: "#secao-manifesto", start: "top 85%" } }
-            );
-
-            gsap.fromTo(".animacao-entrada-cartao:nth-child(1)", 
-                { x: -80, opacity: 0, rotateY: 10, scale: 0.95 }, 
-                { x: 0, opacity: 1, rotateY: 0, scale: 1, duration: 1.2, ease: "power3.out", clearProps: "all", scrollTrigger: { trigger: ".layout-grade-cartoes", start: "top 85%" } }
-            );
-            gsap.fromTo(".animacao-entrada-cartao:nth-child(2)", 
-                { x: 80, opacity: 0, rotateY: -10, scale: 0.95 }, 
-                { x: 0, opacity: 1, rotateY: 0, scale: 1, duration: 1.2, delay: 0.15, ease: "power3.out", clearProps: "all", scrollTrigger: { trigger: ".layout-grade-cartoes", start: "top 85%" } }
-            );
-            gsap.fromTo(".animacao-entrada-cartao:nth-child(3)", 
-                { x: -80, opacity: 0, rotateY: 10, scale: 0.95 }, 
-                { x: 0, opacity: 1, rotateY: 0, scale: 1, duration: 1.2, delay: 0.3, ease: "power3.out", clearProps: "all", scrollTrigger: { trigger: ".layout-grade-cartoes", start: "top 85%" } }
-            );
-
-            gsap.fromTo(".titulo-animado-rodape, .botao-animado-rodape", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, ease: "power4.out", stagger: 0.1, clearProps: "all", scrollTrigger: { trigger: "footer", start: "top 95%" } });
-        });
-
-        let direcaoAnimacao = 1;
-        const trilhaMarquee = document.querySelector(".trilha-marquee");
-        if (trilhaMarquee) {
-            const widthTexto = trilhaMarquee.offsetWidth / 2;
-            gsap.set(trilhaMarquee, { x: 0 });
-
-            const tlMarquee = gsap.to(trilhaMarquee, {
-                x: `-=${widthTexto}`, duration: 15, ease: "none", repeat: -1,
-                modifiers: { x: gsap.utils.unitize(x => parseFloat(x) % widthTexto) }
-            });
-
-            ScrollTrigger.create({
-                onUpdate: (self) => {
-                    if(self.direction !== direcaoAnimacao) {
-                        direcaoAnimacao = self.direction;
-                        gsap.to(tlMarquee, { timeScale: direcaoAnimacao * 1.5, duration: 0.5, overwrite: true });
-                    }
-                }
-            });
-        }
-
-        const textoManifesto = document.querySelector(".texto-revelacao-scroll");
-        if (textoManifesto) {
-            gsap.to(textoManifesto, { backgroundPosition: "0% 0%", ease: "none", scrollTrigger: { trigger: "#secao-manifesto", start: "top 70%", end: "center center", scrub: true } });
-        }
-   
-    
-    function sanitizeUrl(url) {
-      if (typeof url !== 'string') return '';
-      const trimmedUrl = url.trim().toLowerCase();
-      if (trimmedUrl.startsWith('javascript:') || trimmedUrl.startsWith('data:') || trimmedUrl.startsWith('vbscript:')) { return '#'; }
-      return url;
-    }
-    
-    const getBrowserLanguage = () => {
-      if (!window?.navigator?.language?.split('-')[1]) { return window?.navigator?.language?.toUpperCase(); }
-      return window?.navigator?.language?.split('-')[1];
+function debounce(fn, espera) {
+    let id;
+    return (...args) => {
+        clearTimeout(id);
+        id = setTimeout(() => fn(...args), espera);
     };
-    
-    function getDefaultCountryProgram(defaultCountryCode, smsProgramData) {
-      if (!smsProgramData || smsProgramData.length === 0) { return null; }
-      const browserLanguage = getBrowserLanguage();
-      if (browserLanguage) {
-        const foundProgram = smsProgramData.find((program) => program?.countryCode === browserLanguage);
-        if (foundProgram) { return foundProgram; }
-      }
-      if (defaultCountryCode) {
-        const foundProgram = smsProgramData.find((program) => program?.countryCode === defaultCountryCode);
-        if (foundProgram) { return foundProgram; }
-      }
-      return smsProgramData[0];
-    }
-    
-    function updateSmsLegalText(countryCode, fieldName) {
-      if (!countryCode || !fieldName) { return; }
-      const programs = window?.MC?.smsPhoneData?.programs;
-      if (!programs || !Array.isArray(programs)) { return; }
-      const program = programs.find(program => program?.countryCode === countryCode);
-      if (!program || !program.requiredTemplate) { return; }
-      const legalTextElement = document.querySelector('#legal-text-' + fieldName);
-      if (!legalTextElement) { return; }
-      
-      const divRegex = new RegExp('</?[div][^>]*>', 'gi');
-      const template = program.requiredTemplate.replace(divRegex, '');
-      
-      legalTextElement.textContent = '';
-      const parts = template.split(/(<a href=".*?" target=".*?">.*?<\/a>)/g);
-      parts.forEach(function(part) {
-        if (!part) { return; }
-        const anchorMatch = part.match(/<a href="(.*?)" target="(.*?)">(.*?)<\/a>/);
-        if (anchorMatch) {
-          const linkElement = document.createElement('a');
-          linkElement.href = sanitizeUrl(anchorMatch[1]);
-          linkElement.target = sanitizeHtml(anchorMatch[2]);
-          linkElement.textContent = sanitizeHtml(anchorMatch[3]);
-          legalTextElement.appendChild(linkElement);
-        } else {
-          legalTextElement.appendChild(document.createTextNode(part));
+}
+
+function criarElemento(tag, classe) {
+    const el = document.createElement(tag);
+    if (classe) el.className = classe;
+    return el;
+}
+
+/* ---------- Links das redes ---------- */
+function initLinks() {
+    document.querySelectorAll('[data-link]').forEach((link) => {
+        const url = LINKS[link.dataset.link];
+        if (!url) return;
+        link.href = url;
+        if (url !== '#') {
+            link.target = '_blank';
+            link.rel = 'noopener';
         }
-      });
-    }
-    
-    function generateDropdownOptions(smsProgramData) {
-      if (!smsProgramData || smsProgramData.length === 0) { return ''; }
-      var programs = false ? smsProgramData.filter(function(p, i, arr) { return arr.findIndex(function(q) { return q.countryCode === p.countryCode; }) === i; }) : smsProgramData;
-      return programs.map(program => {
-        const countryName = getCountryName(program.countryCode);
-        const callingCode = program.countryCallingCode || '';
-        const sanitizedCountryCode = sanitizeHtml(program.countryCode || '');
-        const sanitizedCountryName = sanitizeHtml(countryName || '');
-        const sanitizedCallingCode = sanitizeHtml(callingCode || '');
-        return '<option value="' + sanitizedCountryCode + '">' + sanitizedCountryName + ' ' + sanitizedCallingCode + '</option>';
-      }).join('');
-    }
-    
-    function getCountryName(countryCode) {
-      if (window.MC?.smsPhoneData?.smsProgramDataCountryNames && Array.isArray(window.MC.smsPhoneData.smsProgramDataCountryNames)) {
-        for (let i = 0; i < window.MC.smsPhoneData.smsProgramDataCountryNames.length; i++) {
-          if (window.MC.smsPhoneData.smsProgramDataCountryNames[i].code === countryCode) {
-            return window.MC.smsPhoneData.smsProgramDataCountryNames[i].name;
-          }
-        }
-      }
-      return countryCode;
-    }
-    
-    function getDefaultPlaceholder(countryCode) {
-      if (!countryCode || typeof countryCode !== 'string') { return '+1 000 000 0000'; }
-      var mockPlaceholders = [
-        { countryCode: 'US', placeholder: '+1 000 000 0000', helpText: 'Include the US country code +1 before the phone number' },
-        { countryCode: 'GB', placeholder: '+44 0000 000000', helpText: 'Include the GB country code +44 before the phone number' },
-        { countryCode: 'BR', placeholder: '+55 00 00000-0000', helpText: 'Inclua o código BR +55 antes do número' }
-      ];
-      const selectedPlaceholder = mockPlaceholders.find(function(item) { return item && item.countryCode === countryCode; });
-      return selectedPlaceholder ? selectedPlaceholder.placeholder : mockPlaceholders[0].placeholder;
-    }
-    
-    function updatePlaceholder(countryCode, fieldName) {
-      if (!countryCode || !fieldName) { return; }
-      const phoneInput = document.querySelector('#mce-' + fieldName);
-      if (!phoneInput) { return; }
-      const placeholder = getDefaultPlaceholder(countryCode);
-      if (placeholder) { phoneInput.placeholder = placeholder; }
-    }
-    
-    function updateCountryCodeInstruction(countryCode, fieldName) {
-      updatePlaceholder(countryCode, fieldName);
-    }
-    
-    function initializeSmsPhoneDropdown(fieldName) {
-      if (!fieldName || typeof fieldName !== 'string') { return; }
-      const dropdown = document.querySelector('#country-select-' + fieldName);
-      const displayFlag = document.querySelector('#flag-display-' + fieldName);
-      if (!dropdown || !displayFlag) { return; }
-    
-      const smsPhoneData = window.MC?.smsPhoneData;
-      if (smsPhoneData && smsPhoneData.programs && Array.isArray(smsPhoneData.programs)) {
-        dropdown.innerHTML = generateDropdownOptions(smsPhoneData.programs);
-      }
-    
-      const defaultProgram = getDefaultCountryProgram(smsPhoneData?.defaultCountryCode, smsPhoneData?.programs);
-      if (defaultProgram && defaultProgram.countryCode) {
-        dropdown.value = defaultProgram.countryCode;
-        const flagSpan = displayFlag?.querySelector('#flag-emoji-' + fieldName);
-        if (flagSpan) {
-          flagSpan.textContent = getCountryUnicodeFlag(defaultProgram.countryCode);
-          flagSpan.setAttribute('aria-label', sanitizeHtml(defaultProgram.countryCode) + ' flag');
-        }
-        updateSmsLegalText(defaultProgram.countryCode, fieldName);
-        updatePlaceholder(defaultProgram.countryCode, fieldName);
-        updateCountryCodeInstruction(defaultProgram.countryCode, fieldName);
-      }
-      
-      var smsField = Object.values({"EMAIL":{"name":"EMAIL","label":"Endereço de e-mail","type":"email","required":true},"FNAME":{"name":"FNAME","label":"Nome","type":"text","required":false},"LNAME":{"name":"LNAME","label":"Sobrenome","type":"text","required":false},"PHONE":{"name":"PHONE","label":"Telefone","type":"phone","required":false}}).find(function(f) { return f.name === fieldName && f.type === 'smsphone'; });
-      var isRequired = smsField ? smsField.required : false;
-      var shouldAppendCountryCode = true;
-      
-      var phoneInput = document.querySelector('#mce-' + fieldName);
-      if (phoneInput && defaultProgram.countryCallingCode && shouldAppendCountryCode) {
-        phoneInput.value = defaultProgram.countryCallingCode;
-      }
-    
-      displayFlag?.addEventListener('click', function(e) { dropdown.focus(); });
-    
-      dropdown?.addEventListener('change', function() {
-        const selectedCountry = this.value;
-        if (!selectedCountry || typeof selectedCountry !== 'string') { return; }
-        const flagSpan = displayFlag?.querySelector('#flag-emoji-' + fieldName);
-        if (flagSpan) {
-          flagSpan.textContent = getCountryUnicodeFlag(selectedCountry);
-          flagSpan.setAttribute('aria-label', sanitizeHtml(selectedCountry) + ' flag');
-        }
-        const selectedProgram = window.MC?.smsPhoneData?.programs.find(function(program) { return program && program.countryCode === selectedCountry; });
-        if (phoneInput && selectedProgram.countryCallingCode && shouldAppendCountryCode) {
-          phoneInput.value = selectedProgram.countryCallingCode;
-        }
-        updateSmsLegalText(selectedCountry, fieldName);
-        updatePlaceholder(selectedCountry, fieldName);
-        updateCountryCodeInstruction(selectedCountry, fieldName);
-      });
-    }
-    
-    document.addEventListener('DOMContentLoaded', function() {
-      const smsPhoneFields = document.querySelectorAll('[id^="country-select-"]');
-      smsPhoneFields.forEach(function(dropdown) {
-        const fieldName = dropdown?.id.replace('country-select-', '');
-        initializeSmsPhoneDropdown(fieldName);
-      });
     });
+}
+
+/* ---------- Navegação ---------- */
+function initNav() {
+    const cabecalho = document.querySelector('[data-cabecalho]');
+    const menu = document.querySelector('[data-menu]');
+    const botaoAbrir = document.querySelector('[data-menu-abrir]');
+    const botaoFechar = document.querySelector('[data-menu-fechar]');
+
+    // Some ao rolar para baixo, volta ao rolar para cima
+    let ultimoY = window.scrollY;
+    let agendado = false;
+    window.addEventListener('scroll', () => {
+        if (agendado) return;
+        agendado = true;
+        requestAnimationFrame(() => {
+            const y = window.scrollY;
+            if (Math.abs(y - ultimoY) > 4) {
+                const descendo = y > ultimoY;
+                const ocultar = descendo && y > 120 && menu.hidden && !cabecalho.contains(document.activeElement);
+                cabecalho.classList.toggle('cabecalho--oculto', ocultar);
+                ultimoY = y;
+            }
+            agendado = false;
+        });
+    }, { passive: true });
+    cabecalho.addEventListener('focusin', () => cabecalho.classList.remove('cabecalho--oculto'));
+
+    // Menu mobile com foco preso
+    const focaveis = () => [...menu.querySelectorAll('a[href], button')];
+
+    function aoTeclar(e) {
+        if (e.key === 'Escape') {
+            fecharMenu(true);
+            return;
+        }
+        if (e.key !== 'Tab') return;
+        const itens = focaveis();
+        const primeiro = itens[0];
+        const ultimo = itens[itens.length - 1];
+        if (e.shiftKey && document.activeElement === primeiro) {
+            e.preventDefault();
+            ultimo.focus();
+        } else if (!e.shiftKey && document.activeElement === ultimo) {
+            e.preventDefault();
+            primeiro.focus();
+        } else if (!menu.contains(document.activeElement)) {
+            e.preventDefault();
+            primeiro.focus();
+        }
+    }
+
+    function abrirMenu() {
+        menu.hidden = false;
+        botaoAbrir.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+        if (lenis) lenis.stop();
+        botaoFechar.focus();
+        document.addEventListener('keydown', aoTeclar);
+    }
+
+    function fecharMenu(devolverFoco) {
+        if (menu.hidden) return;
+        menu.hidden = true;
+        botaoAbrir.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+        if (lenis) lenis.start();
+        document.removeEventListener('keydown', aoTeclar);
+        if (devolverFoco) botaoAbrir.focus();
+    }
+
+    botaoAbrir.addEventListener('click', abrirMenu);
+    botaoFechar.addEventListener('click', () => fecharMenu(true));
+    menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => fecharMenu(false)));
+    window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+        if (e.matches) fecharMenu(false);
+    });
+
+    // Âncoras internas: rolagem suave (Lenis quando ativo) e foco no destino
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest('a[href^="#"]');
+        if (!link) return;
+        const hash = link.getAttribute('href');
+        if (hash === '#') {
+            e.preventDefault();
+            return;
+        }
+        const alvo = document.querySelector(hash);
+        if (!alvo) return;
+        e.preventDefault();
+        if (lenis) {
+            lenis.scrollTo(alvo, { duration: 1.2 });
+        } else {
+            const reduzido = window.matchMedia(MQ_REDUZIDO).matches;
+            alvo.scrollIntoView({ behavior: reduzido ? 'auto' : 'smooth' });
+        }
+        if (!alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1');
+        alvo.focus({ preventScroll: true });
+        history.replaceState(null, '', hash);
+    });
+}
+
+/* ---------- Lenis (somente mouse e sem reduced-motion) ---------- */
+function initLenis(mm) {
+    if (!window.Lenis) return;
+    mm.add(`(pointer: fine) and (prefers-reduced-motion: no-preference)`, () => {
+        lenis = new window.Lenis({ lerp: 0.1 });
+        lenis.on('scroll', ScrollTrigger.update);
+        const aoTique = (tempo) => lenis.raf(tempo * 1000);
+        gsap.ticker.add(aoTique);
+        gsap.ticker.lagSmoothing(0);
+        return () => {
+            gsap.ticker.remove(aoTique);
+            gsap.ticker.lagSmoothing(500, 33);
+            lenis.destroy();
+            lenis = null;
+        };
+    });
+}
+
+/* ---------- Hero: o momento-assinatura ---------- */
+function initHero(mm) {
+    const hero = document.querySelector('[data-hero]');
+    const colunaTexto = hero.querySelector('[data-hero-texto]');
+    const visual = hero.querySelector('[data-hero-visual]');
+    const prancha = hero.querySelector('[data-hero-prancha]');
+    const foto = hero.querySelector('[data-hero-foto]');
+    const mover = hero.querySelector('[data-hero-mover]');
+    const cta = hero.querySelector('[data-hero-cta]');
+    const linhas = [...hero.querySelectorAll('[data-hero-linha]')];
+    const revela = [...hero.querySelectorAll('[data-hero-revela]')];
+    const [status, saudacao, paragrafo] = revela;
+
+    let jaTocou = false;
+
+    // Mede o layout FINAL (sem transforms e com a largura final do título)
+    function medir() {
+        const animados = [...revela, ...linhas];
+        const salvos = animados.map((el) => ({
+            el,
+            transform: el.style.transform,
+            wdth: el.style.getPropertyValue('--wdth'),
+            wght: el.style.getPropertyValue('--wght')
+        }));
+        animados.forEach((el) => {
+            el.style.transform = 'none';
+            el.style.setProperty('--wdth', '115');
+            el.style.setProperty('--wght', '800');
+        });
+
+        const base = hero.getBoundingClientRect();
+        const caixa = (el) => {
+            const r = el.getBoundingClientRect();
+            return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height };
+        };
+
+        const medidas = {
+            texto: caixa(colunaTexto),
+            visual: caixa(visual),
+            prancha: caixa(prancha),
+            status: caixa(status),
+            saudacao: caixa(saudacao),
+            paragrafo: caixa(paragrafo),
+            entrelinha: parseFloat(getComputedStyle(paragrafo).lineHeight) || 30,
+            cta: caixa(cta),
+            linhas: linhas.map((linha) => {
+                const sonda = criarElemento('span');
+                sonda.style.cssText = 'display:inline-block;width:0;height:0';
+                linha.appendChild(sonda);
+                const linhaBase = sonda.getBoundingClientRect().top - base.top;
+                sonda.remove();
+                return { ...caixa(linha.firstElementChild), base: linhaBase };
+            })
+        };
+
+        salvos.forEach(({ el, transform, wdth, wght }) => {
+            el.style.transform = transform;
+            if (wdth) el.style.setProperty('--wdth', wdth); else el.style.removeProperty('--wdth');
+            if (wght) el.style.setProperty('--wght', wght); else el.style.removeProperty('--wght');
+        });
+        return medidas;
+    }
+
+    // Cria a camada decorativa de wireframe (aria-hidden)
+    function criarCamada(qtdGuiasV) {
+        const camada = criarElemento('div', 'hero__wireframe');
+        camada.setAttribute('aria-hidden', 'true');
+
+        const guiasV = Array.from({ length: qtdGuiasV }, () => criarElemento('span', 'wire-guia wire-guia--v'));
+        const guiasH = linhas.map(() => criarElemento('span', 'wire-guia wire-guia--h'));
+
+        const caixas = {
+            status: criarElemento('div', 'wire-caixa wire-caixa--barra'),
+            saudacao: criarElemento('div', 'wire-caixa wire-caixa--barra'),
+            linhas: linhas.map(() => criarElemento('div', 'wire-caixa wire-caixa--barra')),
+            paragrafo: criarElemento('div', 'wire-caixa wire-caixa--linhas'),
+            cta: criarElemento('div', 'wire-caixa wire-caixa--vazada'),
+            visual: criarElemento('div', 'wire-caixa wire-caixa--imagem')
+        };
+        caixas.visual.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></svg>';
+
+        const listaCaixas = [caixas.visual, caixas.status, caixas.saudacao, ...caixas.linhas, caixas.paragrafo, caixas.cta];
+        const etiquetas = listaCaixas.map(() => criarElemento('span', 'wire-medida'));
+
+        const selecao = criarElemento('div', 'wire-selecao');
+        selecao.innerHTML = '<i></i><i></i><i></i><i></i>';
+
+        camada.append(...guiasV, ...guiasH, ...listaCaixas, ...etiquetas, selecao);
+        hero.appendChild(camada);
+        return { camada, guiasV, guiasH, caixas, listaCaixas, etiquetas, selecao };
+    }
+
+    function posicionar(partes, m) {
+        const xs = [...new Set([m.texto.x, m.texto.x + m.texto.w, m.visual.x, m.visual.x + m.visual.w].map(Math.round))];
+        partes.guiasV.forEach((guia, i) => {
+            guia.style.left = `${xs[i] ?? xs[0]}px`;
+        });
+        partes.guiasH.forEach((guia, i) => {
+            guia.style.top = `${Math.round(m.linhas[i].base)}px`;
+        });
+
+        const alvos = [m.prancha, m.status, m.saudacao, ...m.linhas, m.paragrafo, m.cta];
+        partes.listaCaixas.forEach((caixa, i) => {
+            const a = alvos[i];
+            Object.assign(caixa.style, { left: `${a.x}px`, top: `${a.y}px`, width: `${a.w}px`, height: `${a.h}px` });
+            const etiqueta = partes.etiquetas[i];
+            etiqueta.textContent = `${Math.round(a.w)} × ${Math.round(a.h)}`;
+            Object.assign(etiqueta.style, { left: `${a.x}px`, top: `${a.y - 16}px`, bottom: 'auto' });
+        });
+        partes.caixas.paragrafo.style.setProperty('--entrelinha', `${m.entrelinha}px`);
+
+        const folga = 6;
+        Object.assign(partes.selecao.style, {
+            left: `${m.cta.x - folga}px`,
+            top: `${m.cta.y - folga}px`,
+            width: `${m.cta.w + folga * 2}px`,
+            height: `${m.cta.h + folga * 2}px`
+        });
+    }
+
+    const esperarFontes = () => Promise.race([
+        document.fonts ? document.fonts.ready : Promise.resolve(),
+        new Promise((resolver) => setTimeout(resolver, 1500))
+    ]);
+
+    mm.add({ desktop: MQ_DESKTOP, mobile: MQ_MOBILE, reduzido: MQ_REDUZIDO }, (contexto) => {
+        const { desktop, reduzido } = contexto.conditions;
+
+        if (reduzido || jaTocou) {
+            raiz.classList.remove('hero-pendente');
+            return undefined;
+        }
+        jaTocou = true;
+
+        // Estado inicial: o conteúdo final existe no HTML, só fica escondido durante a abertura
+        gsap.set(revela, { autoAlpha: 0, y: 14 });
+        gsap.set(linhas, { autoAlpha: 0, '--wdth': 50, '--wght': 200 });
+        gsap.set(prancha, { clipPath: 'inset(0% 100% 0% 0%)' });
+        gsap.set(foto, { clipPath: 'inset(100% 0% 0% 0%)' });
+        raiz.classList.remove('hero-pendente');
+
+        let partes = null;
+        let ativo = true;
+
+        const reposicionar = debounce(() => {
+            if (partes && partes.camada.isConnected) posicionar(partes, medir());
+        }, 150);
+
+        function limpar() {
+            ativo = false;
+            window.removeEventListener('resize', reposicionar);
+            if (document.fonts) document.fonts.removeEventListener('loadingdone', reposicionar);
+            if (partes) partes.camada.remove();
+        }
+
+        esperarFontes().then(() => {
+            if (!ativo) return;
+            contexto.add(() => {
+                partes = criarCamada(4);
+                posicionar(partes, medir());
+                window.addEventListener('resize', reposicionar);
+                if (document.fonts) document.fonts.addEventListener('loadingdone', reposicionar);
+
+                const { guiasV, guiasH, listaCaixas, etiquetas, selecao } = partes;
+                gsap.set(guiasV, { scaleY: 0 });
+                gsap.set(guiasH, { scaleX: 0 });
+                gsap.set(listaCaixas, { autoAlpha: 0, clipPath: 'inset(0% 100% 0% 0%)' });
+                gsap.set([...etiquetas, selecao], { autoAlpha: 0 });
+
+                const tl = gsap.timeline({
+                    defaults: { ease: 'expo.out' },
+                    onComplete: () => {
+                        limpar();
+                        gsap.set([...revela, ...linhas, prancha, foto], { clearProps: 'all' });
+                    }
+                });
+
+                // 1. Guias (0–0,5 s)
+                tl.to(guiasV, { scaleY: 1, duration: 0.5, stagger: 0.04, ease: 'power2.inOut' }, 0)
+                  .to(guiasH, { scaleX: 1, duration: 0.45, stagger: 0.04, ease: 'power2.inOut' }, 0.05)
+                // 2. Caixas com medidas reais (0,3–1,0 s)
+                  .to(listaCaixas, { autoAlpha: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.5, stagger: 0.05 }, 0.3)
+                  .to(etiquetas, { autoAlpha: 1, duration: 0.3, stagger: 0.05 }, 0.4)
+                // 3. Resolução (1,0–1,9 s)
+                  .to(listaCaixas, { autoAlpha: 0, duration: 0.4, stagger: 0.03, ease: 'power2.inOut' }, 1.0)
+                  .to(prancha, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8 }, 1.0)
+                  .to(linhas, { autoAlpha: 1, duration: 0.15, stagger: 0.08 }, 1.0)
+                  .to(linhas, { '--wdth': 115, '--wght': 800, duration: 0.75, stagger: 0.08 }, 1.0)
+                  .to(foto, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7 }, 1.2)
+                  .to(revela, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.07 }, 1.15)
+                // 4. Guias e anotações somem; alça de seleção no CTA (1,9–2,4 s)
+                  .to([...guiasV, ...guiasH, ...etiquetas], { autoAlpha: 0, duration: 0.35, ease: 'power2.inOut' }, 1.9)
+                  .to(selecao, { autoAlpha: 1, duration: 0.12, ease: 'power2.inOut' }, 1.9)
+                  .to(selecao, { autoAlpha: 0, duration: 0.2, ease: 'power2.inOut' }, 2.2);
+
+                // No mobile a mesma sequência, mais curta (≈1,6 s)
+                if (!desktop) tl.timeScale(1.5);
+            });
+        });
+
+        return limpar;
+    });
+
+    // Parallax leve (máx. 12px) da foto, só com mouse
+    mm.add(`${MQ_DESKTOP} and (pointer: fine) and (prefers-reduced-motion: no-preference)`, () => {
+        const moverX = gsap.quickTo(mover, 'x', { duration: 0.8, ease: 'expo.out' });
+        const moverY = gsap.quickTo(mover, 'y', { duration: 0.8, ease: 'expo.out' });
+        const aoMover = (e) => {
+            const r = hero.getBoundingClientRect();
+            const nx = (e.clientX - r.left) / r.width - 0.5;
+            const ny = (e.clientY - r.top) / r.height - 0.5;
+            moverX(limitar(nx * 24, -12, 12));
+            moverY(limitar(ny * 24, -12, 12));
+        };
+        hero.addEventListener('pointermove', aoMover);
+        return () => hero.removeEventListener('pointermove', aoMover);
+    });
+}
+
+/* ---------- Manifesto: revelação palavra por palavra ---------- */
+function separarPalavras(frase) {
+    const texto = frase.textContent.trim();
+    const palavras = texto.split(/\s+/);
+    frase.textContent = '';
+    palavras.forEach((palavra, i) => {
+        const span = criarElemento('span', 'manifesto__palavra');
+        span.textContent = palavra;
+        frase.appendChild(span);
+        if (i < palavras.length - 1) frase.appendChild(document.createTextNode(' '));
+    });
+    return [...frase.children];
+}
+
+function initManifesto(mm) {
+    const frase = document.querySelector('[data-manifesto-frase]');
+    const palavras = separarPalavras(frase);
+
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(palavras, { opacity: 0.15 }, {
+            opacity: 1,
+            ease: 'none',
+            stagger: 0.1,
+            scrollTrigger: {
+                trigger: frase,
+                start: 'top 80%',
+                end: 'bottom 45%',
+                scrub: true
+            }
+        });
+    });
+}
+
+/* ---------- Projetos: antes e depois ---------- */
+function criarComparador(projeto) {
+    const frame = projeto.querySelector('[data-projeto-frame]');
+    const divisoria = projeto.querySelector('[data-projeto-divisoria]');
+    const url = projeto.dataset.url;
+    const estado = { corte: 100 };
+    let tweenIntro = null;
+    let introFeita = false;
+    let inicio = null;
+    let arrastando = false;
+    let arrastou = false;
+
+    const aplicar = () => {
+        frame.style.setProperty('--corte', `${estado.corte}%`);
+        divisoria.setAttribute('aria-valuenow', String(Math.round(estado.corte)));
+    };
+
+    const definir = (valor) => {
+        if (tweenIntro) tweenIntro.kill();
+        introFeita = true;
+        estado.corte = limitar(valor, 0, 100);
+        aplicar();
+    };
+
+    const intro = () => {
+        if (introFeita) return;
+        introFeita = true;
+        tweenIntro = gsap.to(estado, { corte: 35, duration: 0.9, ease: 'power2.inOut', onUpdate: aplicar });
+    };
+
+    const resetar = () => {
+        if (tweenIntro) tweenIntro.kill();
+        introFeita = false;
+        estado.corte = 100;
+        aplicar();
+    };
+
+    const porcentagem = (e) => {
+        const r = frame.getBoundingClientRect();
+        return ((e.clientX - r.left) / r.width) * 100;
+    };
+
+    frame.addEventListener('pointerdown', (e) => {
+        inicio = { x: e.clientX, y: e.clientY };
+        arrastando = false;
+        arrastou = false;
+    });
+
+    frame.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'mouse') {
+            // No desktop a divisória segue o mouse (depois da animação de entrada)
+            if (!introFeita) intro();
+            else if (!(tweenIntro && tweenIntro.isActive())) definir(porcentagem(e));
+            if (inicio && Math.abs(e.clientX - inicio.x) > 6) arrastou = true;
+            return;
+        }
+        if (!inicio) return;
+        const dx = e.clientX - inicio.x;
+        const dy = e.clientY - inicio.y;
+        if (!arrastando && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+            arrastando = true;
+            arrastou = true;
+            if (frame.hasPointerCapture && !frame.hasPointerCapture(e.pointerId)) {
+                try { frame.setPointerCapture(e.pointerId); } catch (erro) { /* ponteiro já liberado */ }
+            }
+        }
+        if (arrastando) definir(porcentagem(e));
+    });
+
+    const soltar = () => {
+        inicio = null;
+        arrastando = false;
+    };
+    frame.addEventListener('pointerup', soltar);
+    frame.addEventListener('pointercancel', soltar);
+
+    // Clique sem arraste abre o site ao vivo
+    frame.addEventListener('click', () => {
+        if (arrastou) {
+            arrastou = false;
+            return;
+        }
+        window.open(url, '_blank', 'noopener');
+    });
+
+    divisoria.addEventListener('keydown', (e) => {
+        const passos = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 };
+        if (e.key in passos) {
+            e.preventDefault();
+            definir(estado.corte + passos[e.key]);
+        } else if (e.key === 'Home') {
+            e.preventDefault();
+            definir(0);
+        } else if (e.key === 'End') {
+            e.preventDefault();
+            definir(100);
+        }
+    });
+
+    return { frame, intro, definir, resetar };
+}
+
+function initProjetos(mm) {
+    const secao = document.querySelector('[data-projetos]');
+    const trilha = secao.querySelector('[data-projetos-trilha]');
+    const barra = secao.querySelector('[data-projetos-progresso]');
+    const comparadores = [...secao.querySelectorAll('[data-projeto]')].map(criarComparador);
+
+    mm.add({
+        horizontal: `${MQ_DESKTOP} and (prefers-reduced-motion: no-preference)`,
+        mobile: MQ_MOBILE,
+        reduzido: MQ_REDUZIDO
+    }, (contexto) => {
+        const { horizontal, reduzido } = contexto.conditions;
+
+        if (reduzido) {
+            comparadores.forEach((c) => c.definir(50));
+            return () => comparadores.forEach((c) => c.resetar());
+        }
+
+        if (horizontal) {
+            raiz.classList.add('projetos-horizontal');
+            const distancia = () => Math.max(0, trilha.scrollWidth - window.innerWidth);
+
+            const rolagem = gsap.to(trilha, {
+                x: () => -distancia(),
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: secao,
+                    start: 'top top',
+                    end: () => `+=${distancia()}`,
+                    pin: true,
+                    scrub: 0.6,
+                    invalidateOnRefresh: true,
+                    onUpdate: (self) => gsap.set(barra, { scaleX: self.progress })
+                }
+            });
+
+            comparadores.forEach((c, i) => {
+                ScrollTrigger.create(i === 0
+                    ? { trigger: secao, start: 'top 55%', once: true, onEnter: c.intro }
+                    : { trigger: c.frame, containerAnimation: rolagem, start: 'left 75%', once: true, onEnter: c.intro });
+            });
+
+            return () => {
+                raiz.classList.remove('projetos-horizontal');
+                comparadores.forEach((c) => c.resetar());
+            };
+        }
+
+        comparadores.forEach((c) => {
+            ScrollTrigger.create({ trigger: c.frame, start: 'top 75%', once: true, onEnter: c.intro });
+        });
+        return () => comparadores.forEach((c) => c.resetar());
+    });
+}
+
+/* ---------- Início ---------- */
+initLinks();
+initNav();
+
+if (window.gsap && window.ScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
+    initLenis(mm);
+    initHero(mm);
+    initManifesto(mm);
+    initProjetos(mm);
+    if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
+} else {
+    // Sem GSAP (CDN fora do ar): página estática e divisórias utilizáveis em 50%
+    raiz.classList.remove('hero-pendente');
+    document.querySelectorAll('[data-projeto]').forEach((projeto) => criarComparador(projeto).definir(50));
+}
