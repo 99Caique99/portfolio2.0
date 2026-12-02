@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Caíque Alonso — "Da prancheta ao ar"
+   Caíque Alonso — "Tipografia viva"
    ========================================================================== */
 
 /* Links das redes sociais: troque '#' pelos endereços reais. */
@@ -13,7 +13,11 @@ const raiz = document.documentElement;
 const MQ_REDUZIDO = '(prefers-reduced-motion: reduce)';
 const MQ_DESKTOP = '(min-width: 1024px)';
 const MQ_MOBILE = '(max-width: 1023.98px)'; // gsap.matchMedia só chama a função se ao menos uma condição casar
+const reduzido = () => window.matchMedia(MQ_REDUZIDO).matches;
 let lenis = null;
+
+const LARGURA_BASE = 80;   // eixo wdth de repouso das letras
+const ALTURA_LINHA = 0.84; // line-height dos títulos ajustados
 
 const limitar = (valor, min, max) => Math.min(max, Math.max(min, valor));
 
@@ -25,11 +29,10 @@ function debounce(fn, espera) {
     };
 }
 
-function criarElemento(tag, classe) {
-    const el = document.createElement(tag);
-    if (classe) el.className = classe;
-    return el;
-}
+const esperarFontes = () => Promise.race([
+    document.fonts ? document.fonts.ready : Promise.resolve(),
+    new Promise((resolver) => setTimeout(resolver, 1500))
+]);
 
 /* ---------- Links das redes ---------- */
 function initLinks() {
@@ -60,8 +63,7 @@ function initNav() {
         requestAnimationFrame(() => {
             const y = window.scrollY;
             if (Math.abs(y - ultimoY) > 4) {
-                const descendo = y > ultimoY;
-                const ocultar = descendo && y > 120 && menu.hidden && !cabecalho.contains(document.activeElement);
+                const ocultar = y > ultimoY && y > 120 && menu.hidden && !cabecalho.contains(document.activeElement);
                 cabecalho.classList.toggle('cabecalho--oculto', ocultar);
                 ultimoY = y;
             }
@@ -82,13 +84,13 @@ function initNav() {
         const itens = focaveis();
         const primeiro = itens[0];
         const ultimo = itens[itens.length - 1];
-        if (e.shiftKey && document.activeElement === primeiro) {
+        if (!menu.contains(document.activeElement)) {
+            e.preventDefault();
+            primeiro.focus();
+        } else if (e.shiftKey && document.activeElement === primeiro) {
             e.preventDefault();
             ultimo.focus();
         } else if (!e.shiftKey && document.activeElement === ultimo) {
-            e.preventDefault();
-            primeiro.focus();
-        } else if (!menu.contains(document.activeElement)) {
             e.preventDefault();
             primeiro.focus();
         }
@@ -132,23 +134,204 @@ function initNav() {
         const alvo = document.querySelector(hash);
         if (!alvo) return;
         e.preventDefault();
-        if (lenis) {
-            lenis.scrollTo(alvo, { duration: 1.2 });
-        } else {
-            const reduzido = window.matchMedia(MQ_REDUZIDO).matches;
-            alvo.scrollIntoView({ behavior: reduzido ? 'auto' : 'smooth' });
-        }
+        if (lenis) lenis.scrollTo(alvo, { duration: 1.4 });
+        else alvo.scrollIntoView({ behavior: reduzido() ? 'auto' : 'smooth' });
         if (!alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1');
         alvo.focus({ preventScroll: true });
         history.replaceState(null, '', hash);
     });
 }
 
+/* ---------- Letras e ajuste à largura ---------- */
+
+// Envolve cada caractere visível num span.letra, mantendo o texto idêntico
+function separarLetras(el) {
+    const caminhante = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nos = [];
+    while (caminhante.nextNode()) nos.push(caminhante.currentNode);
+    nos.forEach((no) => {
+        const fragmento = document.createDocumentFragment();
+        [...no.textContent].forEach((caractere) => {
+            if (/\s/.test(caractere)) {
+                fragmento.appendChild(document.createTextNode(caractere));
+                return;
+            }
+            const span = document.createElement('span');
+            span.className = 'letra';
+            span.textContent = caractere;
+            fragmento.appendChild(span);
+        });
+        no.replaceWith(fragmento);
+    });
+    return [...el.querySelectorAll('.letra')];
+}
+
+// Cada linha do hero ocupa a largura exata do palco; no contato, todas usam o tamanho da linha mais longa
+function ajustar(el) {
+    const linhas = [...el.querySelectorAll('[data-linha]')];
+    const modoBloco = el.dataset.ajuste === 'bloco';
+    const largura = el.clientWidth;
+    if (!largura) return;
+
+    // Mede com as letras em repouso, mesmo que a abertura ou o cursor as tenham alterado
+    const letras = [...el.querySelectorAll('.letra')];
+    const salvas = letras.map((letra) => letra.style.getPropertyValue('--wdth'));
+    letras.forEach((letra) => letra.style.setProperty('--wdth', String(LARGURA_BASE)));
+
+    const naturais = linhas.map((linha) => {
+        linha.style.fontSize = '100px';
+        linha.style.transform = '';
+        return linha.offsetWidth || 1;
+    });
+
+    letras.forEach((letra, i) => {
+        if (salvas[i]) letra.style.setProperty('--wdth', salvas[i]);
+        else letra.style.removeProperty('--wdth');
+    });
+
+    let alvo = largura;
+    let tamanhos = modoBloco
+        ? naturais.map(() => (100 * alvo) / Math.max(...naturais))
+        : naturais.map((n) => (100 * alvo) / n);
+
+    // O título do hero nunca passa da altura disponível
+    const alturaMax = el.dataset.alturaMax ? (window.innerHeight * parseFloat(el.dataset.alturaMax)) : Infinity;
+    const altura = tamanhos.reduce((soma, t) => soma + t * ALTURA_LINHA, 0);
+    if (altura > alturaMax) {
+        const fator = alturaMax / altura;
+        alvo *= fator;
+        tamanhos = tamanhos.map((t) => t * fator);
+    }
+
+    linhas.forEach((linha, i) => {
+        linha.style.fontSize = `${tamanhos[i].toFixed(2)}px`;
+        linha.dataset.larguraBase = String((naturais[i] * tamanhos[i]) / 100);
+    });
+}
+
+/* ---------- Tipografia viva ----------
+   Perto do cursor as letras se alargam (eixo wdth); longe, voltam ao repouso.
+   Nos títulos ajustados, a linha é comprimida em scaleX para manter a largura exata.
+   No toque, uma onda lenta percorre as letras conforme a rolagem. */
+function criarMotorVivo() {
+    const elementos = [];
+    const ponteiro = { x: -9999, y: -9999, ativo: false };
+    const temMouse = window.matchMedia('(pointer: fine)').matches;
+    let rodando = false;
+    let sujo = true;
+
+    function registrar(el, opcoes) {
+        const letras = [...el.querySelectorAll('.letra')];
+        const item = {
+            el,
+            letras,
+            linhas: el.hasAttribute('data-ajuste') ? [...el.querySelectorAll('[data-linha]')] : [],
+            atual: letras.map(() => LARGURA_BASE),
+            indices: letras.map((_, i) => i),
+            raio: opcoes.raio,
+            max: opcoes.max,
+            onda: opcoes.onda,
+            visivel: false,
+            pausado: Boolean(opcoes.pausado)
+        };
+        elementos.push(item);
+        const observador = new IntersectionObserver(([entrada]) => {
+            item.visivel = entrada.isIntersecting;
+            acordar();
+        });
+        observador.observe(el);
+        return item;
+    }
+
+    function quadro() {
+        const ativos = elementos.filter((item) => item.visivel && !item.pausado);
+        if (!ativos.length) {
+            rodando = false;
+            return;
+        }
+
+        // Leitura (uma única passada de layout)
+        const leituras = ativos.map((item) => ({
+            centros: item.letras.map((letra) => {
+                const r = letra.getBoundingClientRect();
+                return [r.left + r.width / 2, r.top + r.height / 2];
+            }),
+            larguras: item.linhas.map((linha) => linha.offsetWidth)
+        }));
+
+        // Escrita
+        let emMovimento = false;
+        const fase = window.scrollY * 0.012;
+        ativos.forEach((item, k) => {
+            const { centros, larguras } = leituras[k];
+            item.letras.forEach((letra, i) => {
+                let alvo = LARGURA_BASE;
+                if (temMouse && ponteiro.ativo) {
+                    const d = Math.hypot(centros[i][0] - ponteiro.x, centros[i][1] - ponteiro.y);
+                    const t = limitar(1 - d / item.raio, 0, 1);
+                    alvo = LARGURA_BASE + (item.max - LARGURA_BASE) * t * t * (3 - 2 * t);
+                } else if (!temMouse && item.onda) {
+                    alvo = LARGURA_BASE + 22 * limitar(window.scrollY / 240, 0, 1) * Math.sin(i * 0.55 + fase);
+                }
+                const atual = item.atual[i] + (alvo - item.atual[i]) * 0.14;
+                if (Math.abs(atual - item.atual[i]) > 0.02) {
+                    item.atual[i] = atual;
+                    letra.style.setProperty('--wdth', atual.toFixed(2));
+                    emMovimento = true;
+                }
+            });
+            item.linhas.forEach((linha, i) => {
+                const base = parseFloat(linha.dataset.larguraBase);
+                if (!base || !larguras[i]) return;
+                linha.style.transform = `scaleX(${(base / larguras[i]).toFixed(4)})`;
+            });
+        });
+
+        if (emMovimento || sujo) {
+            sujo = emMovimento;
+            requestAnimationFrame(quadro);
+        } else {
+            rodando = false;
+        }
+    }
+
+    function acordar() {
+        sujo = true;
+        if (!rodando) {
+            rodando = true;
+            requestAnimationFrame(quadro);
+        }
+    }
+
+    window.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        ponteiro.x = e.clientX;
+        ponteiro.y = e.clientY;
+        ponteiro.ativo = true;
+        acordar();
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => {
+        ponteiro.ativo = false;
+        acordar();
+    });
+    window.addEventListener('scroll', acordar, { passive: true });
+
+    return {
+        registrar,
+        acordar,
+        retomar(item) {
+            item.atual = item.letras.map(() => LARGURA_BASE);
+            item.pausado = false;
+            acordar();
+        }
+    };
+}
+
 /* ---------- Lenis (somente mouse e sem reduced-motion) ---------- */
 function initLenis(mm) {
     if (!window.Lenis) return;
-    mm.add(`(pointer: fine) and (prefers-reduced-motion: no-preference)`, () => {
-        lenis = new window.Lenis({ lerp: 0.1 });
+    mm.add('(pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+        lenis = new window.Lenis({ lerp: 0.09 });
         lenis.on('scroll', ScrollTrigger.update);
         const aoTique = (tempo) => lenis.raf(tempo * 1000);
         gsap.ticker.add(aoTique);
@@ -162,232 +345,75 @@ function initLenis(mm) {
     });
 }
 
-/* ---------- Hero: o momento-assinatura ---------- */
-function initHero(mm) {
+/* ---------- Hero: a abertura (≈1,9 s, toca uma vez) ---------- */
+function initHero(mm, motor, itemHero) {
     const hero = document.querySelector('[data-hero]');
-    const colunaTexto = hero.querySelector('[data-hero-texto]');
-    const visual = hero.querySelector('[data-hero-visual]');
-    const prancha = hero.querySelector('[data-hero-prancha]');
+    const textos = [...hero.querySelectorAll('.hero__linha-texto')];
+    const letras = [...hero.querySelectorAll('.hero__titulo .letra')];
+    const meta = [...hero.querySelectorAll('[data-hero-meta]')];
     const foto = hero.querySelector('[data-hero-foto]');
-    const mover = hero.querySelector('[data-hero-mover]');
-    const cta = hero.querySelector('[data-hero-cta]');
-    const linhas = [...hero.querySelectorAll('[data-hero-linha]')];
-    const revela = [...hero.querySelectorAll('[data-hero-revela]')];
-    const [status, saudacao, paragrafo] = revela;
-
+    const retrato = hero.querySelector('[data-hero-retrato]');
+    const textura = hero.querySelector('[data-hero-textura]');
     let jaTocou = false;
 
-    // Mede o layout FINAL (sem transforms e com a largura final do título)
-    function medir() {
-        const animados = [...revela, ...linhas];
-        const salvos = animados.map((el) => ({
-            el,
-            transform: el.style.transform,
-            wdth: el.style.getPropertyValue('--wdth'),
-            wght: el.style.getPropertyValue('--wght')
-        }));
-        animados.forEach((el) => {
-            el.style.transform = 'none';
-            el.style.setProperty('--wdth', '115');
-            el.style.setProperty('--wght', '800');
-        });
-
-        const base = hero.getBoundingClientRect();
-        const caixa = (el) => {
-            const r = el.getBoundingClientRect();
-            return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height };
-        };
-
-        const medidas = {
-            texto: caixa(colunaTexto),
-            visual: caixa(visual),
-            prancha: caixa(prancha),
-            status: caixa(status),
-            saudacao: caixa(saudacao),
-            paragrafo: caixa(paragrafo),
-            entrelinha: parseFloat(getComputedStyle(paragrafo).lineHeight) || 30,
-            cta: caixa(cta),
-            linhas: linhas.map((linha) => {
-                const sonda = criarElemento('span');
-                sonda.style.cssText = 'display:inline-block;width:0;height:0';
-                linha.appendChild(sonda);
-                const linhaBase = sonda.getBoundingClientRect().top - base.top;
-                sonda.remove();
-                return { ...caixa(linha.firstElementChild), base: linhaBase };
-            })
-        };
-
-        salvos.forEach(({ el, transform, wdth, wght }) => {
-            el.style.transform = transform;
-            if (wdth) el.style.setProperty('--wdth', wdth); else el.style.removeProperty('--wdth');
-            if (wght) el.style.setProperty('--wght', wght); else el.style.removeProperty('--wght');
-        });
-        return medidas;
-    }
-
-    // Cria a camada decorativa de wireframe (aria-hidden)
-    function criarCamada(qtdGuiasV) {
-        const camada = criarElemento('div', 'hero__wireframe');
-        camada.setAttribute('aria-hidden', 'true');
-
-        const guiasV = Array.from({ length: qtdGuiasV }, () => criarElemento('span', 'wire-guia wire-guia--v'));
-        const guiasH = linhas.map(() => criarElemento('span', 'wire-guia wire-guia--h'));
-
-        const caixas = {
-            status: criarElemento('div', 'wire-caixa wire-caixa--barra'),
-            saudacao: criarElemento('div', 'wire-caixa wire-caixa--barra'),
-            linhas: linhas.map(() => criarElemento('div', 'wire-caixa wire-caixa--barra')),
-            paragrafo: criarElemento('div', 'wire-caixa wire-caixa--linhas'),
-            cta: criarElemento('div', 'wire-caixa wire-caixa--vazada'),
-            visual: criarElemento('div', 'wire-caixa wire-caixa--imagem')
-        };
-        caixas.visual.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></svg>';
-
-        const listaCaixas = [caixas.visual, caixas.status, caixas.saudacao, ...caixas.linhas, caixas.paragrafo, caixas.cta];
-        const etiquetas = listaCaixas.map(() => criarElemento('span', 'wire-medida'));
-
-        const selecao = criarElemento('div', 'wire-selecao');
-        selecao.innerHTML = '<i></i><i></i><i></i><i></i>';
-
-        camada.append(...guiasV, ...guiasH, ...listaCaixas, ...etiquetas, selecao);
-        hero.appendChild(camada);
-        return { camada, guiasV, guiasH, caixas, listaCaixas, etiquetas, selecao };
-    }
-
-    function posicionar(partes, m) {
-        const xs = [...new Set([m.texto.x, m.texto.x + m.texto.w, m.visual.x, m.visual.x + m.visual.w].map(Math.round))];
-        partes.guiasV.forEach((guia, i) => {
-            guia.style.left = `${xs[i] ?? xs[0]}px`;
-        });
-        partes.guiasH.forEach((guia, i) => {
-            guia.style.top = `${Math.round(m.linhas[i].base)}px`;
-        });
-
-        const alvos = [m.prancha, m.status, m.saudacao, ...m.linhas, m.paragrafo, m.cta];
-        partes.listaCaixas.forEach((caixa, i) => {
-            const a = alvos[i];
-            Object.assign(caixa.style, { left: `${a.x}px`, top: `${a.y}px`, width: `${a.w}px`, height: `${a.h}px` });
-            const etiqueta = partes.etiquetas[i];
-            etiqueta.textContent = `${Math.round(a.w)} × ${Math.round(a.h)}`;
-            Object.assign(etiqueta.style, { left: `${a.x}px`, top: `${a.y - 16}px`, bottom: 'auto' });
-        });
-        partes.caixas.paragrafo.style.setProperty('--entrelinha', `${m.entrelinha}px`);
-
-        const folga = 6;
-        Object.assign(partes.selecao.style, {
-            left: `${m.cta.x - folga}px`,
-            top: `${m.cta.y - folga}px`,
-            width: `${m.cta.w + folga * 2}px`,
-            height: `${m.cta.h + folga * 2}px`
-        });
-    }
-
-    const esperarFontes = () => Promise.race([
-        document.fonts ? document.fonts.ready : Promise.resolve(),
-        new Promise((resolver) => setTimeout(resolver, 1500))
-    ]);
-
     mm.add({ desktop: MQ_DESKTOP, mobile: MQ_MOBILE, reduzido: MQ_REDUZIDO }, (contexto) => {
-        const { desktop, reduzido } = contexto.conditions;
-
-        if (reduzido || jaTocou) {
-            raiz.classList.remove('hero-pendente');
+        const { desktop, reduzido: semMovimento } = contexto.conditions;
+        if (semMovimento || jaTocou) {
+            raiz.classList.remove('abertura-pendente');
+            if (!semMovimento && itemHero) motor.retomar(itemHero);
             return undefined;
         }
         jaTocou = true;
 
-        // Estado inicial: o conteúdo final existe no HTML, só fica escondido durante a abertura
-        gsap.set(revela, { autoAlpha: 0, y: 14 });
-        gsap.set(linhas, { autoAlpha: 0, '--wdth': 50, '--wght': 200 });
-        gsap.set(prancha, { clipPath: 'inset(0% 100% 0% 0%)' });
-        gsap.set(foto, { clipPath: 'inset(100% 0% 0% 0%)' });
-        raiz.classList.remove('hero-pendente');
+        gsap.set(textos, { yPercent: 105 });
+        gsap.set(letras, { '--wdth': 50 });
+        gsap.set(foto, { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.12, transformOrigin: '50% 100%' });
+        gsap.set(meta, { autoAlpha: 0, y: 16 });
+        gsap.set(textura, { opacity: 0 });
+        raiz.classList.remove('abertura-pendente');
 
-        let partes = null;
         let ativo = true;
-
-        const reposicionar = debounce(() => {
-            if (partes && partes.camada.isConnected) posicionar(partes, medir());
-        }, 150);
-
-        function limpar() {
-            ativo = false;
-            window.removeEventListener('resize', reposicionar);
-            if (document.fonts) document.fonts.removeEventListener('loadingdone', reposicionar);
-            if (partes) partes.camada.remove();
-        }
-
         esperarFontes().then(() => {
             if (!ativo) return;
             contexto.add(() => {
-                partes = criarCamada(4);
-                posicionar(partes, medir());
-                window.addEventListener('resize', reposicionar);
-                if (document.fonts) document.fonts.addEventListener('loadingdone', reposicionar);
-
-                const { guiasV, guiasH, listaCaixas, etiquetas, selecao } = partes;
-                gsap.set(guiasV, { scaleY: 0 });
-                gsap.set(guiasH, { scaleX: 0 });
-                gsap.set(listaCaixas, { autoAlpha: 0, clipPath: 'inset(0% 100% 0% 0%)' });
-                gsap.set([...etiquetas, selecao], { autoAlpha: 0 });
-
                 const tl = gsap.timeline({
                     defaults: { ease: 'expo.out' },
                     onComplete: () => {
-                        limpar();
-                        gsap.set([...revela, ...linhas, prancha, foto], { clearProps: 'all' });
+                        gsap.set([...textos, foto, ...meta, textura], { clearProps: 'all' });
+                        if (itemHero) motor.retomar(itemHero);
                     }
                 });
-
-                // 1. Guias (0–0,5 s)
-                tl.to(guiasV, { scaleY: 1, duration: 0.5, stagger: 0.04, ease: 'power2.inOut' }, 0)
-                  .to(guiasH, { scaleX: 1, duration: 0.45, stagger: 0.04, ease: 'power2.inOut' }, 0.05)
-                // 2. Caixas com medidas reais (0,3–1,0 s)
-                  .to(listaCaixas, { autoAlpha: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.5, stagger: 0.05 }, 0.3)
-                  .to(etiquetas, { autoAlpha: 1, duration: 0.3, stagger: 0.05 }, 0.4)
-                // 3. Resolução (1,0–1,9 s)
-                  .to(listaCaixas, { autoAlpha: 0, duration: 0.4, stagger: 0.03, ease: 'power2.inOut' }, 1.0)
-                  .to(prancha, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8 }, 1.0)
-                  .to(linhas, { autoAlpha: 1, duration: 0.15, stagger: 0.08 }, 1.0)
-                  .to(linhas, { '--wdth': 115, '--wght': 800, duration: 0.75, stagger: 0.08 }, 1.0)
-                  .to(foto, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7 }, 1.2)
-                  .to(revela, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.07 }, 1.15)
-                // 4. Guias e anotações somem; alça de seleção no CTA (1,9–2,4 s)
-                  .to([...guiasV, ...guiasH, ...etiquetas], { autoAlpha: 0, duration: 0.35, ease: 'power2.inOut' }, 1.9)
-                  .to(selecao, { autoAlpha: 1, duration: 0.12, ease: 'power2.inOut' }, 1.9)
-                  .to(selecao, { autoAlpha: 0, duration: 0.2, ease: 'power2.inOut' }, 2.2);
-
-                // No mobile a mesma sequência, mais curta (≈1,6 s)
-                if (!desktop) tl.timeScale(1.5);
+                // As linhas sobem; as letras nascem estreitas e "respiram" até a largura de repouso
+                tl.to(textos, { yPercent: 0, duration: 1.1, stagger: 0.09 }, 0.05)
+                  .to(letras, { '--wdth': LARGURA_BASE, duration: 1.2, stagger: { each: 0.012 } }, 0.3)
+                  .to(foto, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power2.inOut' }, 0.15)
+                  .to(foto, { scale: 1, duration: 1.7 }, 0.15)
+                  .to(textura, { opacity: 0.12, duration: 1.2, ease: 'power2.inOut' }, 0.4)
+                  .to(meta, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.07 }, 0.95);
+                if (!desktop) tl.timeScale(1.25);
             });
         });
 
-        return limpar;
+        return () => { ativo = false; };
     });
 
-    // Parallax leve (máx. 12px) da foto, só com mouse
-    mm.add(`${MQ_DESKTOP} and (pointer: fine) and (prefers-reduced-motion: no-preference)`, () => {
-        const moverX = gsap.quickTo(mover, 'x', { duration: 0.8, ease: 'expo.out' });
-        const moverY = gsap.quickTo(mover, 'y', { duration: 0.8, ease: 'expo.out' });
-        const aoMover = (e) => {
-            const r = hero.getBoundingClientRect();
-            const nx = (e.clientX - r.left) / r.width - 0.5;
-            const ny = (e.clientY - r.top) / r.height - 0.5;
-            moverX(limitar(nx * 24, -12, 12));
-            moverY(limitar(ny * 24, -12, 12));
-        };
-        hero.addEventListener('pointermove', aoMover);
-        return () => hero.removeEventListener('pointermove', aoMover);
+    // Rolagem: o retrato desce mais devagar que o título (profundidade)
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.to(retrato, {
+            yPercent: 14,
+            ease: 'none',
+            scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true }
+        });
     });
 }
 
 /* ---------- Manifesto: revelação palavra por palavra ---------- */
 function separarPalavras(frase) {
-    const texto = frase.textContent.trim();
-    const palavras = texto.split(/\s+/);
+    const palavras = frase.textContent.trim().split(/\s+/);
     frase.textContent = '';
     palavras.forEach((palavra, i) => {
-        const span = criarElemento('span', 'manifesto__palavra');
+        const span = document.createElement('span');
+        span.className = 'manifesto__palavra';
         span.textContent = palavra;
         frase.appendChild(span);
         if (i < palavras.length - 1) frase.appendChild(document.createTextNode(' '));
@@ -398,193 +424,87 @@ function separarPalavras(frase) {
 function initManifesto(mm) {
     const frase = document.querySelector('[data-manifesto-frase]');
     const palavras = separarPalavras(frase);
+    const imagem = document.querySelector('[data-parallax-img]');
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.fromTo(palavras, { opacity: 0.15 }, {
             opacity: 1,
             ease: 'none',
             stagger: 0.1,
-            scrollTrigger: {
-                trigger: frase,
-                start: 'top 80%',
-                end: 'bottom 45%',
-                scrub: true
-            }
+            scrollTrigger: { trigger: frase, start: 'top 80%', end: 'bottom 50%', scrub: true }
+        });
+        gsap.fromTo(imagem, { yPercent: -7 }, {
+            yPercent: 7,
+            ease: 'none',
+            scrollTrigger: { trigger: imagem.parentElement, start: 'top bottom', end: 'bottom top', scrub: true }
         });
     });
 }
 
-/* ---------- Projetos: antes e depois ---------- */
-function criarComparador(projeto) {
-    const frame = projeto.querySelector('[data-projeto-frame]');
-    const divisoria = projeto.querySelector('[data-projeto-divisoria]');
-    const url = projeto.dataset.url;
-    const estado = { corte: 100 };
-    let tweenIntro = null;
-    let introFeita = false;
-    let inicio = null;
-    let arrastando = false;
-    let arrastou = false;
-
-    const aplicar = () => {
-        frame.style.setProperty('--corte', `${estado.corte}%`);
-        divisoria.setAttribute('aria-valuenow', String(Math.round(estado.corte)));
-    };
-
-    const definir = (valor) => {
-        if (tweenIntro) tweenIntro.kill();
-        introFeita = true;
-        estado.corte = limitar(valor, 0, 100);
-        aplicar();
-    };
-
-    const intro = () => {
-        if (introFeita) return;
-        introFeita = true;
-        tweenIntro = gsap.to(estado, { corte: 35, duration: 0.9, ease: 'power2.inOut', onUpdate: aplicar });
-    };
-
-    const resetar = () => {
-        if (tweenIntro) tweenIntro.kill();
-        introFeita = false;
-        estado.corte = 100;
-        aplicar();
-    };
-
-    const porcentagem = (e) => {
-        const r = frame.getBoundingClientRect();
-        return ((e.clientX - r.left) / r.width) * 100;
-    };
-
-    frame.addEventListener('pointerdown', (e) => {
-        inicio = { x: e.clientX, y: e.clientY };
-        arrastando = false;
-        arrastou = false;
-    });
-
-    frame.addEventListener('pointermove', (e) => {
-        if (e.pointerType === 'mouse') {
-            // No desktop a divisória segue o mouse (depois da animação de entrada)
-            if (!introFeita) intro();
-            else if (!(tweenIntro && tweenIntro.isActive())) definir(porcentagem(e));
-            if (inicio && Math.abs(e.clientX - inicio.x) > 6) arrastou = true;
-            return;
-        }
-        if (!inicio) return;
-        const dx = e.clientX - inicio.x;
-        const dy = e.clientY - inicio.y;
-        if (!arrastando && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
-            arrastando = true;
-            arrastou = true;
-            if (frame.hasPointerCapture && !frame.hasPointerCapture(e.pointerId)) {
-                try { frame.setPointerCapture(e.pointerId); } catch (erro) { /* ponteiro já liberado */ }
-            }
-        }
-        if (arrastando) definir(porcentagem(e));
-    });
-
-    const soltar = () => {
-        inicio = null;
-        arrastando = false;
-    };
-    frame.addEventListener('pointerup', soltar);
-    frame.addEventListener('pointercancel', soltar);
-
-    // Clique sem arraste abre o site ao vivo
-    frame.addEventListener('click', () => {
-        if (arrastou) {
-            arrastou = false;
-            return;
-        }
-        window.open(url, '_blank', 'noopener');
-    });
-
-    divisoria.addEventListener('keydown', (e) => {
-        const passos = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 };
-        if (e.key in passos) {
-            e.preventDefault();
-            definir(estado.corte + passos[e.key]);
-        } else if (e.key === 'Home') {
-            e.preventDefault();
-            definir(0);
-        } else if (e.key === 'End') {
-            e.preventDefault();
-            definir(100);
-        }
-    });
-
-    return { frame, intro, definir, resetar };
-}
-
+/* ---------- Projetos: a janela abre até a tela cheia ---------- */
 function initProjetos(mm) {
-    const secao = document.querySelector('[data-projetos]');
-    const trilha = secao.querySelector('[data-projetos-trilha]');
-    const barra = secao.querySelector('[data-projetos-progresso]');
-    const comparadores = [...secao.querySelectorAll('[data-projeto]')].map(criarComparador);
+    const projetos = [...document.querySelectorAll('[data-projeto]')];
 
-    mm.add({
-        horizontal: `${MQ_DESKTOP} and (prefers-reduced-motion: no-preference)`,
-        mobile: MQ_MOBILE,
-        reduzido: MQ_REDUZIDO
-    }, (contexto) => {
-        const { horizontal, reduzido } = contexto.conditions;
+    mm.add({ desktop: MQ_DESKTOP, mobile: MQ_MOBILE, reduzido: MQ_REDUZIDO }, (contexto) => {
+        const { desktop, reduzido: semMovimento } = contexto.conditions;
+        if (semMovimento) return;
+        const inicio = desktop ? 'inset(9% 15% 9% 15% round 20px)' : 'inset(5% 6% 5% 6% round 12px)';
 
-        if (reduzido) {
-            comparadores.forEach((c) => c.definir(50));
-            return () => comparadores.forEach((c) => c.resetar());
-        }
-
-        if (horizontal) {
-            raiz.classList.add('projetos-horizontal');
-            const distancia = () => Math.max(0, trilha.scrollWidth - window.innerWidth);
-
-            const rolagem = gsap.to(trilha, {
-                x: () => -distancia(),
-                ease: 'none',
-                scrollTrigger: {
-                    trigger: secao,
-                    start: 'top top',
-                    end: () => `+=${distancia()}`,
-                    pin: true,
-                    scrub: 0.6,
-                    invalidateOnRefresh: true,
-                    onUpdate: (self) => gsap.set(barra, { scaleX: self.progress })
-                }
-            });
-
-            comparadores.forEach((c, i) => {
-                ScrollTrigger.create(i === 0
-                    ? { trigger: secao, start: 'top 55%', once: true, onEnter: c.intro }
-                    : { trigger: c.frame, containerAnimation: rolagem, start: 'left 75%', once: true, onEnter: c.intro });
-            });
-
-            return () => {
-                raiz.classList.remove('projetos-horizontal');
-                comparadores.forEach((c) => c.resetar());
-            };
-        }
-
-        comparadores.forEach((c) => {
-            ScrollTrigger.create({ trigger: c.frame, start: 'top 75%', once: true, onEnter: c.intro });
+        projetos.forEach((projeto) => {
+            const janela = projeto.querySelector('[data-projeto-janela]');
+            const imagem = projeto.querySelector('[data-projeto-img]');
+            const rolagem = { trigger: janela, start: 'top 95%', end: 'top 15%', scrub: true };
+            gsap.fromTo(janela, { clipPath: inicio }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: rolagem });
+            gsap.fromTo(imagem, { scale: 1.25 }, { scale: 1, ease: 'none', scrollTrigger: { ...rolagem } });
         });
-        return () => comparadores.forEach((c) => c.resetar());
     });
 }
 
 /* ---------- Início ---------- */
-initLinks();
-initNav();
+function iniciar() {
+    initLinks();
+    initNav();
 
-if (window.gsap && window.ScrollTrigger) {
-    gsap.registerPlugin(ScrollTrigger);
-    const mm = gsap.matchMedia();
-    initLenis(mm);
-    initHero(mm);
-    initManifesto(mm);
-    initProjetos(mm);
-    if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
-} else {
-    // Sem GSAP (CDN fora do ar): página estática e divisórias utilizáveis em 50%
-    raiz.classList.remove('hero-pendente');
-    document.querySelectorAll('[data-projeto]').forEach((projeto) => criarComparador(projeto).definir(50));
+    const titulosAjustados = [...document.querySelectorAll('[data-ajuste]')];
+    const titulosVivos = [...document.querySelectorAll('[data-viva]')];
+    const hero = document.querySelector('.hero__titulo');
+    const contato = document.querySelector('.contato__titulo');
+    hero.dataset.alturaMax = window.matchMedia(MQ_DESKTOP).matches ? '0.6' : '0.34';
+
+    titulosVivos.forEach(separarLetras);
+    const reajustar = () => {
+        hero.dataset.alturaMax = window.matchMedia(MQ_DESKTOP).matches ? '0.6' : '0.34';
+        titulosAjustados.forEach(ajustar);
+    };
+    reajustar();
+    esperarFontes().then(reajustar);
+    window.addEventListener('resize', debounce(() => {
+        reajustar();
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+    }, 150));
+
+    let motor = null;
+    let itemHero = null;
+    if (!reduzido()) {
+        motor = criarMotorVivo();
+        const temGsap = Boolean(window.gsap && window.ScrollTrigger);
+        itemHero = motor.registrar(hero, { raio: 280, max: 150, onda: true, pausado: temGsap });
+        motor.registrar(contato, { raio: 260, max: 150, onda: true });
+        document.querySelectorAll('.projeto__titulo').forEach((titulo) => motor.registrar(titulo, { raio: 200, max: 140, onda: false }));
+    }
+
+    if (window.gsap && window.ScrollTrigger) {
+        gsap.registerPlugin(ScrollTrigger);
+        const mm = gsap.matchMedia();
+        initLenis(mm);
+        initHero(mm, motor, itemHero);
+        initManifesto(mm);
+        initProjetos(mm);
+        if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
+    } else {
+        // Sem GSAP (CDN fora do ar): página estática e completa
+        raiz.classList.remove('abertura-pendente');
+    }
 }
+
+iniciar();
