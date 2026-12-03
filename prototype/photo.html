@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Protótipo do olho (foto) | Caíque Alonso</title>
+    <meta name="robots" content="noindex">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --fundo: #070A10;
+            --texto: rgba(236, 241, 248, 0.92);
+            --sec: #8593A6;
+            --linha: rgba(236, 241, 248, 0.12);
+            --iris: #6E9CCB;
+            --mono: 'Geist Mono', ui-monospace, monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; background: var(--fundo); color: var(--texto); font: 12px/1.5 var(--mono); overflow: hidden; }
+        canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+        .rotulo { position: fixed; left: max(16px, env(safe-area-inset-left)); top: max(16px, env(safe-area-inset-top)); letter-spacing: .02em; text-transform: uppercase; color: var(--sec); pointer-events: none; }
+        .rotulo b { color: var(--texto); font-weight: 500; }
+        .leituras { position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: auto auto; gap: 2px 16px; color: var(--sec); pointer-events: none; }
+        .leituras dd { color: var(--texto); font-variant-numeric: tabular-nums; }
+        .painel { position: fixed; right: max(16px, env(safe-area-inset-right)); top: max(16px, env(safe-area-inset-top)); width: 260px; border: 1px solid var(--linha); background: rgba(7, 10, 16, .82); }
+        .painel summary { cursor: pointer; padding: 12px 14px; min-height: 44px; display: flex; align-items: center; list-style: none; text-transform: uppercase; letter-spacing: .04em; }
+        .painel summary::-webkit-details-marker { display: none; }
+        .painel summary::after { content: '+'; margin-left: auto; }
+        .painel[open] summary::after { content: '−'; }
+        .painel__corpo { padding: 4px 14px 14px; display: grid; gap: 12px; border-top: 1px solid var(--linha); }
+        .controle { display: grid; gap: 4px; padding-top: 10px; }
+        .controle label { display: flex; justify-content: space-between; color: var(--sec); }
+        .controle output { color: var(--texto); font-variant-numeric: tabular-nums; }
+        input[type=range] { width: 100%; accent-color: var(--iris); height: 24px; }
+        .marcar { display: flex; gap: 8px; align-items: center; color: var(--sec); min-height: 32px; }
+        .marcar input { accent-color: var(--iris); width: 16px; height: 16px; }
+        button { font: inherit; color: var(--texto); background: none; border: 1px solid var(--linha); padding: 10px 12px; min-height: 44px; cursor: pointer; text-transform: uppercase; letter-spacing: .04em; }
+        button:hover { border-color: var(--iris); }
+        :focus-visible { outline: 1px solid var(--iris); outline-offset: 2px; }
+        .sem-webgl { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--sec); }
+        @media (max-width: 599px) {
+            .painel { left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); width: auto; top: auto; bottom: max(16px, env(safe-area-inset-bottom)); max-height: 60svh; overflow: auto; }
+            .leituras { top: 40px; bottom: auto; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="olho" aria-hidden="true"></canvas>
+    <p class="rotulo"><b>Fig. 0</b> · Olho a partir de foto · WebGL2</p>
+
+    <dl class="leituras" aria-live="off">
+        <dt>Quadros/s</dt><dd data-r="fps">—</dd>
+        <dt>Buffer</dt><dd data-r="buffer">—</dd>
+        <dt>Saccades</dt><dd data-r="sacc">—</dd>
+        <dt>Microsaccades</dt><dd data-r="micro">—</dd>
+        <dt>Pupila</dt><dd data-r="pupila">—</dd>
+        <dt>Piscadas</dt><dd data-r="piscadas">—</dd>
+    </dl>
+
+    <details class="painel" data-painel>
+        <summary>Ajustes</summary>
+        <div class="painel__corpo">
+            <div class="controle"><label for="c-olhar">Amplitude do olhar <output data-o="olhar"></output></label><input id="c-olhar" type="range" min="0" max="1.2" step="0.01" value="0.8" data-c="olhar"></div>
+            <div class="controle">
+                <label for="c-pupila">Pupila <output data-o="pupila"></output></label>
+                <input id="c-pupila" type="range" min="0.10" max="0.26" step="0.005" value="0.18" data-c="pupila">
+                <span class="marcar"><input id="c-auto" type="checkbox" checked data-c="auto"><label for="c-auto">Automática (luz + hippus)</label></span>
+            </div>
+            <div class="controle"><label for="c-grao">Grão <output data-o="grao"></output></label><input id="c-grao" type="range" min="0" max="0.08" step="0.005" value="0.025" data-c="grao"></div>
+            <span class="marcar"><input id="c-debug" type="checkbox" data-c="debug"><label for="c-debug">Mostrar marcações da foto</label></span>
+            <button type="button" data-piscar>Piscar</button>
+            <button type="button" data-abertura>Repetir abertura (cena 01)</button>
+        </div>
+    </details>
+
+    <script type="module" src="photo.js"></script>
+</body>
+</html>
