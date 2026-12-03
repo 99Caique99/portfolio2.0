@@ -46,7 +46,8 @@ export class Gaze {
             t: 0
         };
         this.state = 'sacc';
-        if (micro) this.micro++; else this.saccades++;
+        this.lastAmp = amp;
+        if (micro) this.micro++; else { this.saccades++; if (this.onSaccade) this.onSaccade(amp); }
     }
 
     update(dt) {
@@ -147,4 +148,44 @@ export function screenToGaze(px, py, radius, depth = 2.0) {
     const yaw = Math.atan2(wx, wz) / DEG;
     const pitch = Math.atan2(wy, Math.hypot(wx, wz)) / DEG;
     return [yaw, pitch];
+}
+
+// Piscar: fecha rápido (~80 ms), abre mais devagar (~170 ms), a cada 2–6 s.
+// Às vezes pisca duas vezes; às vezes pisca junto com uma saccade grande.
+export class Blink {
+    constructor() {
+        this.amount = 0;
+        this.count = 0;
+        this.enabled = true;
+        this.next = rand(1.5, 4);
+        this.phase = -1;
+        this.double = false;
+    }
+    trigger() {
+        if (this.phase >= 0 || !this.enabled) return;
+        this.phase = 0;
+        this.count++;
+        this.double = Math.random() < 0.15;
+    }
+    update(dt) {
+        if (!this.enabled) { this.amount = 0; return 0; }
+        if (this.phase < 0) {
+            this.next -= dt;
+            if (this.next <= 0) { this.trigger(); this.next = rand(2, 6); }
+            this.amount = 0;
+            return 0;
+        }
+        this.phase += dt;
+        const close = 0.08, hold = 0.04, open = 0.17;
+        const t = this.phase;
+        if (t < close) this.amount = Math.pow(t / close, 1.6);
+        else if (t < close + hold) this.amount = 1;
+        else if (t < close + hold + open) this.amount = 1 - Math.pow((t - close - hold) / open, 0.7);
+        else {
+            this.amount = 0;
+            this.phase = -1;
+            if (this.double) { this.double = false; this.next = 0.12; }
+        }
+        return this.amount;
+    }
 }

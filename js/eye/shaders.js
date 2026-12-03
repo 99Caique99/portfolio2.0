@@ -188,6 +188,8 @@ uniform float uHue;        // giro de matiz da íris (radianos)
 uniform float uVessels;
 uniform float uCorneaR;
 uniform float uScreenMix;  // reflexo da captura do projeto (cena 03)
+uniform float uBlink;      // 0 = aberto, 1 = fechado
+uniform float uLidLook;    // olhar vertical (-1 baixo .. 1 cima): a pálpebra acompanha
 uniform sampler2D uIris;
 uniform sampler2D uSclera;
 uniform sampler2D uScreen;
@@ -269,6 +271,109 @@ vec3 env(vec3 d, vec3 pw) {
     return c;
 }
 
+// ---------- Pálpebras (espaço da cabeça: centro do olho na origem, câmera em +z) ----------
+const float LID_W = 0.97;
+
+float smin(float a, float b, float k) {
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+}
+float smax(float a, float b, float k) { return -smin(-a, -b, k); }
+
+// Curvas das bordas das pálpebras em q = xy/|p| (x < 0 é o canto interno)
+float lidLowOpen(float x) {
+    float s = clamp(x / LID_W, -1.0, 1.0);
+    return -0.37 * pow(max(1.0 - s * s, 0.0), 0.95) * (1.0 + 0.1 * s) + 0.04 * s - 0.01;
+}
+float lidUpOpen(float x) {
+    float s = clamp(x / LID_W, -1.0, 1.0);
+    return 0.30 * pow(max(1.0 - s * s, 0.0), 0.72) * (1.0 - 0.12 * s) + 0.04 * s - 0.01;
+}
+float lidLow(float x) {
+    float s = clamp(x / LID_W, -1.0, 1.0);
+    return lidLowOpen(x) + uLidLook * 0.035 * (1.0 - s * s) + uBlink * 0.03 * (1.0 - s * s);
+}
+float lidUp(float x) {
+    float s = clamp(x / LID_W, -1.0, 1.0);
+    float open = lidUpOpen(x) + uLidLook * (uLidLook > 0.0 ? 0.05 : 0.12) * (1.0 - s * s);
+    float closed = lidLow(x) + 0.008 * (1.0 - s * s);
+    return mix(open, closed, smoothstep(0.0, 1.0, uBlink));
+}
+// distância aproximada até a abertura do olho (negativa dentro)
+float aperture(vec2 q) {
+    float a = max(q.y - lidUp(q.x), lidLow(q.x) - q.y);
+    return max(a, (abs(q.x) - LID_W) * 2.0);
+}
+
+vec2 qOf(vec3 p) { return p.xy / 1.08; }
+
+float skin(vec3 p) {
+    float r = length(p);
+    vec2 q = qOf(p);
+    float s = clamp(q.x / LID_W, -1.0, 1.0);
+    float shell = r - 1.12;
+    float face = p.z - 0.6 + 0.08 * dot(p.xy, p.xy) * 0.15;
+    float d = smin(shell, face, 0.32);
+    // dobra da pálpebra superior e sulco abaixo da inferior
+    float crease = exp(-pow((q.y - lidUpOpen(q.x) - 0.2) / 0.045, 2.0)) * (1.0 - s * s);
+    float under = exp(-pow((q.y - lidLowOpen(q.x) + 0.2) / 0.06, 2.0)) * (1.0 - s * s);
+    d += crease * 0.028 * (1.0 - 0.6 * uBlink) + under * 0.012;
+    // cavidade do globo
+    d = max(d, -(r - 1.028));
+    // abertura com borda arredondada
+    float ap = max(aperture(q) * 0.95, r - 1.4);
+    return smax(d, -ap, 0.022);
+}
+vec3 skinNormal(vec3 p) {
+    const vec2 e = vec2(0.0025, -0.0025);
+    return normalize(e.xyy * skin(p + e.xyy) + e.yyx * skin(p + e.yyx) + e.yxy * skin(p + e.yxy) + e.xxx * skin(p + e.xxx));
+}
+
+// Cílios: fios curvos que nascem na borda das pálpebras (q-space)
+float lashes(vec2 q, float pxq) {
+    float a = 0.0;
+    // superiores
+    float d = q.y - lidUp(q.x) + 0.006;
+    if (d > -0.01 && d < 0.24 && abs(q.x) < LID_W) {
+        const float N = 120.0;
+        float i0 = floor((q.x + LID_W) / (2.0 * LID_W) * N);
+        for (int j = -2; j <= 2; j++) {
+            float i = i0 + float(j);
+            float h1 = hash11(i * 1.31 + 3.0), h2 = hash11(i * 7.7 + 1.0);
+            float xb = ((i + 0.5 + (h1 - 0.5) * 0.7) / N) * 2.0 * LID_W - LID_W;
+            float sb = xb / LID_W;
+            float clump = 0.6 + 0.4 * sin(i * 0.9 + h1 * 2.0);
+            float len = (0.07 + 0.09 * h2 * clump) * pow(max(1.0 - sb * sb, 0.0), 0.4) * (0.7 + 0.3 * smoothstep(-0.6, 0.4, sb)) * (1.0 - 0.45 * uBlink);
+            float hh = clamp(d, 0.0, len);
+            float slant = 0.6 * sb + (h1 - 0.5) * 0.4 + 0.25 * sin(i * 0.9);
+            float xc = xb + slant * hh + sb * hh * hh * 6.0;
+            float w = mix(0.005, 0.0007, pow(hh / max(len, 1e-3), 0.7));
+            float dist = abs(q.x - xc);
+            float cov = clamp((w - dist) / pxq + 0.5, 0.0, 1.0) * min(1.0, w * 2.0 / pxq + 0.25);
+            a = max(a, cov * step(d, len) * smoothstep(-0.01, 0.0, d));
+        }
+    }
+    // inferiores: curtos e esparsos
+    float d2 = lidLow(q.x) - q.y + 0.004;
+    if (d2 > -0.01 && d2 < 0.08 && abs(q.x) < LID_W * 0.9) {
+        const float N2 = 60.0;
+        float i0 = floor((q.x + LID_W) / (2.0 * LID_W) * N2);
+        for (int j = -1; j <= 1; j++) {
+            float i = i0 + float(j);
+            float h1 = hash11(i * 3.7 + 9.0), h2 = hash11(i * 5.3 + 2.0);
+            float xb = ((i + 0.5 + (h1 - 0.5) * 0.8) / N2) * 2.0 * LID_W - LID_W;
+            float sb = xb / LID_W;
+            float len = (0.025 + 0.035 * h2) * max(sb + 0.4, 0.0);
+            float hh = clamp(d2, 0.0, len);
+            float xc = xb + (0.35 * sb + (h1 - 0.5) * 0.3) * hh;
+            float w = mix(0.0025, 0.0006, hh / max(len, 1e-3));
+            float cov = clamp((w - abs(q.x - xc)) / pxq + 0.5, 0.0, 1.0) * min(1.0, w * 2.0 / pxq + 0.2);
+            a = max(a, cov * 0.55 * step(d2, len) * smoothstep(-0.01, 0.0, d2));
+        }
+    }
+    return a;
+}
+
 void main() {
     vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y - uOffset;
     float k = (1.0 / sqrt(CAM_D * CAM_D - 1.0)) / uRs;
@@ -302,7 +407,75 @@ void main() {
     vec3 keyCol = vec3(0.85, 0.9, 1.0) * 0.55;
 
     bool isC = hitC && (!hitS || tC < tS);
-    if (isC) {
+    float tEye = isC ? tC : (hitS ? tS : 1e9);
+
+    // Pele: raymarch do SDF das pálpebras
+    float tSkin = -1.0;
+    {
+        float tb = sphere(roW, rdW, vec3(0.0), 1.6);
+        float t = tb > 0.0 ? tb : (CAM_D - 0.75) / -rdW.z;
+        for (int i = 0; i < 64; i++) {
+            float d = skin(roW + rdW * t);
+            if (d < 0.0012) { tSkin = t; break; }
+            t += d * 0.85;
+            if (t > CAM_D + 1.0) break;
+        }
+    }
+    bool eyeCovered = false;
+    if (tEye < 1e8) {
+        vec3 pe = roW + rdW * tEye;
+        eyeCovered = aperture(qOf(pe)) > 0.0;
+    }
+    bool isSkin = tSkin > 0.0 && (tSkin < tEye || eyeCovered);
+    if (isSkin) { isC = false; hitS = false; }
+
+    if (isSkin) {
+        // ---------- Pele ----------
+        vec3 P = roW + rdW * tSkin;
+        vec3 N = skinNormal(P);
+        float r = length(P);
+        vec2 q = qOf(P);
+        float s = clamp(q.x / LID_W, -1.0, 1.0);
+        // poros e textura fina
+        vec3 pn = vec3(noise(P * 90.0), noise(P * 90.0 + 17.0), noise(P * 90.0 + 31.0));
+        N = normalize(N + pn * 0.16 + vec3(noise(P * 24.0), noise(P * 24.0 + 5.0), 0.0) * 0.08);
+
+        float apd = aperture(q);
+        float margin = smoothstep(0.03, 0.0, apd);
+        vec3 alb = vec3(0.42, 0.27, 0.22);
+        alb *= 1.0 + 0.18 * fbm(P * 6.0, 4) + 0.1 * fbm(P * 40.0, 3);
+        alb = mix(alb, vec3(0.44, 0.24, 0.21), smoothstep(0.2, 0.0, apd) * 0.4);          // pálpebra mais rosada
+        alb = mix(alb, vec3(0.40, 0.25, 0.26), exp(-pow((q.y - lidLowOpen(q.x) + 0.17) / 0.12, 2.0)) * 0.35); // olheira leve
+        alb = mix(alb, vec3(0.55, 0.26, 0.24), margin * 0.6);                                // borda úmida
+
+        vec3 Ls = normalize(lightWorld - P);
+        float dL = length(lightWorld - P);
+        float atten = 1.0 / (1.0 + 0.5 * dL * dL);
+        float nl = dot(N, Ls);
+        float wrap = max((nl + 0.45) / 1.45, 0.0);
+        float lam = max(nl, 0.0);
+        float nk = dot(N, softboxDir);
+        float wrapK = max((nk + 0.45) / 1.45, 0.0);
+
+        float keyFall = exp(-dot(P.xy, P.xy) * 0.6);
+        vec3 lit = alb * (lightCol * wrap * atten + keyCol * wrapK * 0.45 * keyFall + vec3(0.006, 0.008, 0.014));
+        lit += alb * vec3(1.0, 0.32, 0.22) * (wrap - lam) * 0.6 * atten * uLightI;   // subsuperfície
+        // oclusão na dobra e junto ao olho
+        float crease = exp(-pow((q.y - lidUpOpen(q.x) - 0.2) / 0.035, 2.0)) * (1.0 - s * s) * (1.0 - uBlink);
+        lit *= 1.0 - 0.55 * crease;
+        lit *= mix(0.4, 1.0, smoothstep(-0.005, 0.05, apd));
+
+        // brilho: oleosidade leve + borda molhada
+        vec3 H = normalize(Ls - rdW);
+        vec3 HK = normalize(softboxDir - rdW);
+        float sp = pow(max(dot(N, H), 0.0), 30.0) * 0.05 + pow(max(dot(N, H), 0.0), 500.0) * 1.2 * margin;
+        sp += pow(max(dot(N, HK), 0.0), 60.0) * 0.05 + pow(max(dot(N, HK), 0.0), 600.0) * 1.2 * margin;
+        lit += (lightCol * atten + keyCol * 0.5) * sp;
+
+        // some no escuro longe do olho
+        lit *= 1.0 - smoothstep(0.9, 2.0, length(P.xy * vec2(0.8, 1.0)) + max(-P.z + 0.6, 0.0));
+        col = lit;
+    } else if (isC) {
         // ---------- Córnea ----------
         vec3 P = ro + rd * tC;
         vec3 N = normalize(P - vec3(0.0, 0.0, zc));
@@ -410,12 +583,32 @@ void main() {
         col += lightCol * pow(max(dot(N, H), 0.0), 900.0) * 1.2 * atten;
     }
 
-    // borda do globo sem serrilhado
-    if (!isC) {
-        vec3 oc = ro;
-        float dist = length(cross(oc, rd));
-        float px = 3.8 * k / uRes.y;
-        col = mix(bg, col, smoothstep(1.0 + px * 0.5, 1.0 - px * 1.5, dist));
+    if (!isSkin && tEye < 1e8) {
+        vec3 pe = roW + rdW * tEye;
+        vec2 qe = qOf(pe);
+        float up = lidUp(qe.x), lo = lidLow(qe.x);
+        // sombra da pálpebra superior e dos cílios, e um pouco da inferior
+        col *= mix(0.12, 1.0, smoothstep(0.0, 0.2, up - qe.y));
+        col *= mix(0.35, 1.0, smoothstep(LID_W * 0.98, LID_W * 0.55, abs(qe.x)));
+        col *= mix(0.7, 1.0, smoothstep(0.0, 0.035, qe.y - lo));
+        // carúncula: o canto interno é rosado e úmido
+        float car = smoothstep(-0.72, -0.92, qe.x);
+        col = mix(col, vec3(0.30, 0.09, 0.08) * (lightCol * 0.6 + 0.2) * 0.5, car * 0.8);
+        // menisco lacrimal: linha de brilho sobre a pálpebra inferior
+        float men = exp(-pow((qe.y - lo - 0.012) / 0.006, 2.0)) * smoothstep(LID_W, LID_W * 0.6, abs(qe.x));
+        col += lightCol * men * 0.25 + keyCol * men * 0.15;
+    }
+
+    // cílios por cima de tudo (q na casca das pálpebras)
+    {
+        float tL = sphere(roW, rdW, vec3(0.0), 1.17);
+        if (tL > 0.0) {
+            vec3 pl = roW + rdW * tL;
+            float pxq = 0.85 * k / uRes.y;
+            float la = lashes(qOf(pl), pxq);
+            vec3 lashCol = vec3(0.012, 0.009, 0.008) + lightCol * 0.01;
+            col = mix(col, lashCol, la * 0.96);
+        }
     }
 
     // Tonemapping ACES (aprox. de Narkowicz) e gama

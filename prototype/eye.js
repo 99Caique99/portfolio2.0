@@ -1,5 +1,5 @@
 import { EyeRenderer, IRIS_FIBERS } from '../js/eye/renderer.js';
-import { Gaze, Pupil, screenToGaze } from '../js/eye/behavior.js';
+import { Gaze, Pupil, Blink, screenToGaze } from '../js/eye/behavior.js';
 
 const params = new URLSearchParams(location.search);
 const CAPTURE = params.has('capture');          // modo determinístico para gravar capturas/vídeo
@@ -43,7 +43,7 @@ function medir() {
         vista.offset = [0, 0.04];
     } else {
         // desktop: levemente à direita, deixando espaço para o nome
-        vista.radius = 0.34;
+        vista.radius = 0.36;
         vista.offset = [Math.min(vista.aspect * 0.18, 0.32), 0];
     }
     const dpr = Math.min(window.devicePixelRatio || 1, toque ? 1.5 : 2);
@@ -59,6 +59,9 @@ function paraOlho(x, y) {
 // ---------- Estado ----------
 const gaze = new Gaze();
 const pupil = new Pupil();
+const blink = new Blink();
+// saccades grandes às vezes vêm com uma piscada
+gaze.onSaccade = (amp) => { if (amp > 18 && Math.random() < 0.35) blink.trigger(); };
 const estado = {
     luz: [-0.35, 0.25],          // ponto de luz (cursor/dedo)
     alvo: [-0.35, 0.25],
@@ -70,6 +73,7 @@ const estado = {
 if (reduzido) {
     gaze.enabled = false;
     pupil.hippusOn = false;
+    blink.enabled = false;
 }
 // Abertura: o olho começa olhando para o lado e dá a primeira saccade para quem visita
 gaze.pos.x = gaze.target.x = reduzido ? -6 : 24;
@@ -147,7 +151,7 @@ const ease = (t) => 1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 3);
 let fpsAcc = 0, fpsN = 0, fps = 0;
 let telaMix = 0;
 
-function passo(dt) {
+function passo(dt, desenhar = true) {
     estado.tempo += dt;
     const t = estado.tempo;
 
@@ -185,6 +189,8 @@ function passo(dt) {
     telaMix += ((ajustes.tela ? 0.85 : 0) - telaMix) * (1 - Math.exp(-dt / 0.25));
     if (ajustes.tela) carregarTela();
 
+    const pisc = Math.max(blink.update(dt), reduzido ? 0 : 1 - ease(ab * 2.2));
+    if (!desenhar) return;
     renderer.render({
         time: t,
         offset: vista.offset,
@@ -200,7 +206,9 @@ function passo(dt) {
         screenMix: telaMix,
         grain: ajustes.grao,
         blur: Math.max(ajustes.foco, desfoque),
-        noise: ruido
+        noise: ruido,
+        blink: pisc,
+        lidLook: Math.max(-1, Math.min(1, gaze.out.y / 20))
     });
 
     // leituras medidas de verdade
@@ -212,6 +220,7 @@ function passo(dt) {
     leituras.micro.textContent = gaze.micro;
     leituras.pupila.textContent = r.toFixed(3);
     leituras.fibras.textContent = IRIS_FIBERS;
+    leituras.piscadas.textContent = blink.count;
 }
 
 let ultimo = 0, rodando = false;
@@ -237,9 +246,9 @@ medir();
 if (CAPTURE) {
     // Interface para o gravador headless: avança o tempo em passos fixos
     window.__olho = {
-        passo: (dt) => passo(dt),
+        passo: (dt, d = true) => passo(dt, d),
         mover: (x, y) => aoMover(x, y),
-        gaze, pupil, estado, ajustes,
+        gaze, pupil, blink, estado, ajustes,
         definir: (nome, valor) => { const el = document.querySelector(`[data-c="${nome}"]`); if (el.type === 'checkbox') el.checked = valor; else el.value = valor; lerAjustes(); }
     };
     window.__pronto = true;

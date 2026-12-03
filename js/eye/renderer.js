@@ -80,6 +80,8 @@ export class EyeRenderer {
         gl.uniform1f(u.uVessels, s.vessels);
         gl.uniform1f(u.uCorneaR, s.corneaR);
         gl.uniform1f(u.uScreenMix, s.screenMix);
+        gl.uniform1f(u.uBlink, s.blink || 0);
+        gl.uniform1f(u.uLidLook, s.lidLook || 0);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.iris.tex); gl.uniform1i(u.uIris, 0);
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.sclera.tex); gl.uniform1i(u.uSclera, 1);
         gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.screen); gl.uniform1i(u.uScreen, 2);
