@@ -29,7 +29,6 @@ function lerAjustes() {
 }
 document.querySelectorAll('[data-c]').forEach((el) => el.addEventListener('input', () => { lerAjustes(); if (reduzido && pronto) passo(0); }));
 lerAjustes();
-if (!toque && !CAPTURE) $('[data-painel]').open = true;
 
 // ---------- Layout ----------
 // O "raio" usado para converter o cursor em ângulo de olhar é o raio do globo na tela (~2,1 × íris).
@@ -42,7 +41,7 @@ function medir() {
         vista.iris = 0.225 * vista.aspect;              // íris com ~45 % da largura
         vista.offset = [0, 0.04];
     } else {
-        vista.iris = 0.13;
+        vista.iris = 0.17;
         vista.offset = [Math.min(vista.aspect * 0.18, 0.32), 0];
     }
     const dpr = Math.min(window.devicePixelRatio || 1, toque ? 1.5 : 2);

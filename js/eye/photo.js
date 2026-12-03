@@ -112,11 +112,14 @@ void main() {
         vec3 scl = photo(px);
         float synth = smoothstep(sL - 0.12, sL, sh.x) * smoothstep(sR + 0.12, sR, sh.x);
         if (synth > 0.0) {
-            float hn = clamp((sh.y - lo) / max(up - lo, 1.0), 0.0, 1.0);
+            // longe dos cílios e com média de 3 amostras para não riscar
+            float hn = mix(0.2, 0.75, clamp((sh.y - lo) / max(up - lo, 1.0), 0.0, 1.0));
             float upL = lidCurve(sL, uUpper), loL = -lidCurve(sL, uLower);
             float upR = lidCurve(sR, uUpper), loR = -lidCurve(sR, uLower);
-            vec3 cL = photo(unframe(vec2(sL, mix(loL, upL, hn))));
-            vec3 cR = photo(unframe(vec2(sR, mix(loR, upR, hn))));
+            float dL = (upL - loL) * 0.06, dR = (upR - loR) * 0.06;
+            float yL = mix(loL, upL, hn), yR = mix(loR, upR, hn);
+            vec3 cL = (photo(unframe(vec2(sL, yL))) + photo(unframe(vec2(sL - 0.03, yL + dL))) + photo(unframe(vec2(sL - 0.06, yL - dL)))) / 3.0;
+            vec3 cR = (photo(unframe(vec2(sR, yR))) + photo(unframe(vec2(sR + 0.03, yR + dR))) + photo(unframe(vec2(sR + 0.06, yR - dR)))) / 3.0;
             vec3 syn = mix(cL, cR, smoothstep(0.0, 1.0, clamp((sh.x - sL) / (sR - sL), 0.0, 1.0)));
             scl = mix(scl, syn, synth);
         }
@@ -140,7 +143,9 @@ void main() {
     if (lid && sh.y > upB) {
         // pálpebra descendo: leve volume convexo
         float k = clamp((sh.y - upB) / max(drop + lashH, 1.0), 0.0, 1.0);
-        col *= 0.92 + 0.1 * sin(k * 3.14159) * smoothstep(0.0, 0.3, uBlink);
+        float lm = dot(col, vec3(0.2126, 0.7152, 0.0722));
+        col = mix(vec3(lm), col, 0.7);
+        col *= (0.85 + 0.15 * sin(k * 3.14159)) * mix(0.75, 1.0, smoothstep(0.0, 0.25, k));
     } else if (eyeVis && drop > 0.01) {
         // sombra da pálpebra que desce sobre o olho
         col *= mix(0.4, 1.0, smoothstep(0.0, uLidBand * 0.6, upB - sh.y));
@@ -160,19 +165,15 @@ void main() {
         col += vec3(1.0, 0.98, 0.95) * uLightI * (smoothstep(0.055, 0.035, g) * 2.5 + exp(-g * g * 60.0) * 0.25) * open;
     }
 
-    // ---------- Some no escuro longe do olho ----------
-    vec2 e = (px - uIris.xy) / (halfLen * vec2(1.7, 1.35));
-    float fade = 1.0 - smoothstep(0.55, 1.9, length(e));
-    fade *= fade;
-    // a foto acaba: some antes das bordas da imagem
-    vec2 m = min(px, uImg - px);
-    fade *= smoothstep(0.0, 120.0, min(m.x, m.y));
+    // ---------- Some no escuro: vinheta dentro da própria foto ----------
+    vec2 e = (px / uImg - 0.5) * 2.0;
+    float fade = 1.0 - smoothstep(0.45, 1.0, length(e * vec2(0.92, 1.08)));
+    fade = fade * fade * (3.0 - 2.0 * fade);
     vec3 bg = vec3(0.0045, 0.0065, 0.011);
-    col = mix(bg, col, fade);
-
-    // gradação: pele um pouco menos saturada, o azul preservado
+    // gradação mais fria: a pele perde saturação, o azul fica
     float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-    col = mix(vec3(l), col, 0.85);
+    col = mix(vec3(l), col, 0.62) * vec3(0.95, 0.98, 1.04);
+    col = mix(bg, col, fade);
 
     // grade de depuração: curvas das pálpebras e íris
     if (uDebug > 0.5) {
