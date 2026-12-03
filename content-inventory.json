@@ -1,0 +1,102 @@
+{
+  "fonte": "index.html na main, commit b92218b",
+  "foto": {
+    "src": "https://i.ibb.co/qLGzsQvd/eusembgnew.png",
+    "alt": "Retrato de Caíque Alonso",
+    "observacao": "PNG recortado; única foto pessoal do site novo"
+  },
+  "imagens_removidas": [
+    "https://i.ibb.co/JFSkS3Nt/a2-JPG.png",
+    "https://i.ibb.co/sp9fRc06/fototech.png",
+    "https://images.pexels.com/photos/6424587/pexels-photo-6424587.jpeg"
+  ],
+  "projetos": [
+    {
+      "numero": "01",
+      "nome": "Espaço MotivaAção",
+      "tipo": "Psicopedagogia",
+      "ano": "2026",
+      "link": "https://espacomotivaacao.netlify.app/",
+      "imagem": "https://i.ibb.co/HT0hfPRK/Captura-de-tela-2026-03-28-212042.png",
+      "alt": "Página inicial do site Espaço MotivaAção",
+      "descricao": "Plataforma imersiva de Psicopedagogia. Foco em clareza, confiança e captação de leads."
+    },
+    {
+      "numero": "02",
+      "nome": "Mede Marcenaria",
+      "tipo": "Marcenaria",
+      "ano": "2026",
+      "link": "https://medemarcenaria.netlify.app/",
+      "imagem": "https://i.ibb.co/mV9h6fqc/Captura-de-tela-2026-03-28-210550.png",
+      "alt": "Página inicial do site Mede Marcenaria",
+      "descricao": "Sofisticação em madeira traduzida para pixels. Design focado em produto."
+    },
+    {
+      "numero": "03",
+      "nome": "Emily Lopes Fotografia",
+      "tipo": "Fotografia",
+      "ano": "2026",
+      "link": "https://emilylopesportfoliofotografia.netlify.app/",
+      "imagem": "https://i.ibb.co/B5HNGsWr/Captura-de-tela-2026-03-28-211221.png",
+      "alt": "Página inicial do site Emily Lopes Fotografia",
+      "descricao": "Uma ode digital à precisão fotográfica. Layout desenhado como um visor óptico de alta resolução."
+    }
+  ],
+  "links_projetos": {
+    "target": "_blank",
+    "rel": "noopener"
+  },
+  "formulario": {
+    "action": "https://app.us18.list-manage.com/subscribe/post?u=cefea12796e7a75ec436066b2&id=c2e28da9df&f_id=00eeabe6f0",
+    "method": "post",
+    "target": "_blank",
+    "campos": [
+      "FNAME",
+      "LNAME",
+      "EMAIL",
+      "PHONE"
+    ],
+    "obrigatorio": [
+      "EMAIL"
+    ],
+    "honeypot": "b_cefea12796e7a75ec436066b2_c2e28da9df"
+  },
+  "links_redes": {
+    "objeto": "LINKS",
+    "chaves": {
+      "whatsapp": "#",
+      "instagram": "#",
+      "linkedin": "#"
+    }
+  },
+  "seo": {
+    "og:url": "https://portfoliocaiquealonsolp.netlify.app/",
+    "og:image": "https://i.ibb.co/qLGzsQvd/eusembgnew.png"
+  },
+  "textos": {
+    "nome": "Caíque Alonso",
+    "papel": "Desenvolvedor web",
+    "titulo_hero": "Landing pages e sites de alta performance para pequenos negócios que querem vender mais.",
+    "sobre": "Desenvolvedor focado em inovação visual. Minha missão é ir além do código básico: busco a intersecção perfeita entre conversão e design, para que o site do seu negócio seja tão bom quanto o que você entrega.",
+    "pilares": [
+      {
+        "titulo": "Experiências imersivas",
+        "descricao": "Páginas com movimento e ritmo, pensadas para prender a atenção."
+      },
+      {
+        "titulo": "Alta performance",
+        "descricao": "Carregamento rápido em qualquer celular, sem peso desnecessário."
+      },
+      {
+        "titulo": "Design de conversão",
+        "descricao": "Cada seção leva o visitante a pedir orçamento ou falar com você."
+      },
+      {
+        "titulo": "Tecnologia web",
+        "descricao": "Código limpo, responsivo e fácil de manter."
+      }
+    ],
+    "contato_titulo": "Vamos tirar sua ideia do papel?",
+    "relogio": "Brasil HH:MM (America/Sao_Paulo)"
+  }
+}
