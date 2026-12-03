@@ -1,6 +1,6 @@
 import { PhotoEyeRenderer } from '../js/eye/photo.js';
 import { Gaze, Pupil, Blink, screenToGaze } from '../js/eye/behavior.js';
-import { FOTO } from './photo-config.js';
+import { FOTO } from '../js/eye/foto.js';
 
 const params = new URLSearchParams(location.search);
 const CAPTURE = params.has('capture');

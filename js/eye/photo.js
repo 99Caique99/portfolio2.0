@@ -29,6 +29,10 @@ uniform float uBlink;
 uniform vec2 uLight;        // luz na tela (unidades de altura)
 uniform float uLightI;
 uniform float uDebug;
+uniform float uOpacity;     // o olho some no fundo (cenas)
+uniform vec3 uBg;           // cor do fundo da página (sRGB)
+uniform sampler2D uScreen;  // captura do projeto ativo (cena 03)
+uniform float uScreenMix;
 
 // Sistema de coordenadas da abertura: s de -1 (canto interno) a 1 (externo), h perpendicular (px, + para cima)
 vec2 frame(vec2 px, out float halfLen) {
@@ -65,6 +69,11 @@ float insideAt(vec2 px) {
 }
 
 vec3 photo(vec2 px) { vec2 uv = px / uImg; return pow(texture(uPhoto, vec2(uv.x, 1.0 - uv.y)).rgb, vec3(2.2)); }
+// Fora da foto a pele continua: a borda mais próxima, muito desfocada (só cor e luz, sem detalhes repetidos)
+vec3 photoSoft(vec2 px, float lod) {
+    vec2 uv = clamp(px / uImg, 0.01, 0.99);
+    return pow(textureLod(uPhoto, vec2(uv.x, 1.0 - uv.y), lod).rgb, vec3(2.2));
+}
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -104,7 +113,7 @@ void main() {
     // ---------- Olhar e pupila (só dentro da abertura, fora da pálpebra) ----------
     vec3 col;
     float open = smoothstep(0.0, 6.0, -inside);
-    bool eyeVis = !(lid && sh.y > upB) && inside < 0.0;
+    bool eyeVis = !(lid && sh.y > upB) && inside < 18.0;   // borda macia: o globo entra um pouco sob a pálpebra
     if (eyeVis) {
         float R = uIris.z;
         // camada 1: esclera limpa, recriada a partir das laterais da própria foto
@@ -129,12 +138,17 @@ void main() {
         float p0 = uPupil0, p1 = uPupil;
         float rs = r < p1 ? r * p0 / p1 : (r < R ? p0 + (r - p1) * (R - p0) / (R - p1) : r);
         vec3 iri = photo(uIris.xy + rel / max(r, 1e-4) * rs);
+        // anel do limbo: a borda da íris escurece antes de virar esclera
+        iri *= mix(0.6, 1.0, smoothstep(R * 1.0, R * 0.86, r));
         float a = smoothstep(R * 1.01, R * 0.95, r);
         // sombra suave do limbo sobre a esclera
         scl *= 1.0 - 0.25 * smoothstep(R * 1.25, R * 1.0, r) * (1.0 - a);
         col = mix(scl, iri, a);
         // a pálpebra superior faz sombra no globo
         col *= mix(0.6, 1.0, smoothstep(0.0, R * 0.3, up - sh.y));
+        // e a inferior também, de leve (a borda úmida não é um corte reto)
+        col *= mix(0.72, 1.0, smoothstep(0.0, R * 0.14, sh.y - lo));
+        col = mix(photo(src), col, smoothstep(18.0, -12.0, inside));
     } else {
         col = photo(src);
     }
@@ -152,6 +166,26 @@ void main() {
     }
     lid = lid && sh.y > upB;
 
+    // ---------- A pele além do recorte da foto ----------
+    vec2 e = (px / uImg - 0.5) * 2.0;
+    vec2 fora = max(abs(e) - 1.0, 0.0);
+    float borda = smoothstep(0.0, 0.18, 1.0 - abs(e.x)) * smoothstep(0.0, 0.26, 1.0 - abs(e.y));
+    if (borda < 1.0) {
+        float lod = 3.5 + 2.0 * clamp(length(fora) * 2.0, 0.0, 1.0);   // pouco desfoque: amostra só a faixa de pele da borda, sem puxar o branco do olho
+        vec3 pele = photoSoft(px, lod);
+        // poros: ruído fino para a pele desfocada não parecer plástico
+        float g = hash(floor(px * 0.35)) - 0.5;
+        pele *= (1.0 + g * 0.05) * mix(0.75, 0.4, clamp(length(fora) * 3.0, 0.0, 1.0));
+        col = mix(pele, col, borda);
+    }
+    {
+        // luz baixa: a pele escurece conforme se afasta da abertura do olho (sem anel claro na borda)
+        float longe = max(inside, 0.0) / uIris.z;
+        col *= mix(0.06, 1.0, exp(-longe * longe * 5.0));
+        vec2 dc = (px - uIris.xy - vec2(halfLen * 0.12, 0.0)) / vec2(halfLen * 1.1, uIris.z * 1.9);
+        col *= mix(0.25, 1.0, exp(-dot(dc, dc) * 1.2));
+    }
+
     // ---------- Luz de quem visita ----------
     vec2 lpx = uAnchor + vec2(uLight.x - uEyePos.x, -(uLight.y - uEyePos.y)) * uScale;
     float dl = length(px - lpx) / uScale;
@@ -165,15 +199,28 @@ void main() {
         col += vec3(1.0, 0.98, 0.95) * uLightI * (smoothstep(0.055, 0.035, g) * 2.5 + exp(-g * g * 60.0) * 0.25) * open;
     }
 
+    // ---------- Cena 03: a captura do projeto refletida na córnea ----------
+    if (eyeVis && uScreenMix > 0.001) {
+        vec2 c1 = uIris.xy + uGaze;
+        vec2 rel = (px - c1) / uIris.z;
+        float rr = dot(rel, rel);
+        // imagem pequena, espelhada e curvada pela esfera
+        vec2 suv = rel / (0.62 * (1.0 + 0.55 * rr));
+        suv = vec2(0.5 - suv.x * 0.5, 0.5 - suv.y * 0.5 * 1.45);
+        float inside2 = step(0.0, suv.x) * step(suv.x, 1.0) * step(0.0, suv.y) * step(suv.y, 1.0);
+        vec3 scr = pow(texture(uScreen, suv).rgb, vec3(2.2));
+        float fres = 0.14 + 0.32 * rr;
+        float m = inside2 * smoothstep(1.0, 0.86, sqrt(rr)) * fres * uScreenMix * open;
+        col += scr * m * 1.4;
+    }
+
     // ---------- Some no escuro: vinheta dentro da própria foto ----------
-    vec2 e = (px / uImg - 0.5) * 2.0;
-    float fade = 1.0 - smoothstep(0.45, 1.0, length(e * vec2(0.92, 1.08)));
+    // o rosto some no escuro bem longe do olho, sem recorte visível
+    float fade = 1.0 - smoothstep(0.45, 1.6, length(e * vec2(0.8, 1.0)));
     fade = fade * fade * (3.0 - 2.0 * fade);
-    vec3 bg = vec3(0.0045, 0.0065, 0.011);
     // gradação mais fria: a pele perde saturação, o azul fica
     float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-    col = mix(vec3(l), col, 0.62) * vec3(0.95, 0.98, 1.04);
-    col = mix(bg, col, fade);
+    col = mix(vec3(l), col, 0.8) * vec3(0.97, 0.99, 1.02);
 
     // grade de depuração: curvas das pálpebras e íris
     if (uDebug > 0.5) {
@@ -184,8 +231,11 @@ void main() {
         col = mix(col, vec3(0.1, 1.0, 0.4), clamp(a2, 0.0, 1.0));
     }
 
-    col = clamp((col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14), 0.0, 1.0) * 1.0;
-    outColor = vec4(pow(col, vec3(1.0 / 2.2)), 1.0);
+    col = clamp((col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14), 0.0, 1.0);
+    col = pow(col, vec3(1.0 / 2.2));
+    // funde com a cor exata do fundo da página
+    col = mix(uBg, col, fade * uOpacity);
+    outColor = vec4(col, 1.0);
 }`;
 
 export class PhotoEyeRenderer {
@@ -205,7 +255,10 @@ export class PhotoEyeRenderer {
         this.img = [image.naturalWidth || image.width, image.naturalHeight || image.height];
         this.config = config;
         this.frame = createTarget(gl, 2, 2);
+        this.screen = createTexture(gl, 1, 1);
     }
+
+    setScreen(source) { uploadImage(this.gl, this.screen, source); }
 
     resize(cssW, cssH, dpr, scale) {
         const w = Math.max(2, Math.round(cssW * dpr));
@@ -235,6 +288,11 @@ export class PhotoEyeRenderer {
         gl.uniform2f(u.uLight, s.light[0], s.light[1]);
         gl.uniform1f(u.uLightI, s.lightI);
         gl.uniform1f(u.uDebug, s.debug ? 1 : 0);
+        gl.uniform1f(u.uOpacity, s.opacity == null ? 1 : s.opacity);
+        const bg = s.bg || [10 / 255, 14 / 255, 21 / 255];
+        gl.uniform3f(u.uBg, bg[0], bg[1], bg[2]);
+        gl.uniform1f(u.uScreenMix, s.screenMix || 0);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.screen); gl.uniform1i(u.uScreen, 1);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.uniform1i(u.uPhoto, 0);
         draw(gl, this.frame, this.frame.w, this.frame.h);
 

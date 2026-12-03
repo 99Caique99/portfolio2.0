@@ -653,7 +653,7 @@ void main() {
     col.b = tap(uv + ca).b;
 
     // vinheta
-    col *= 1.0 - 0.55 * smoothstep(0.1, 0.75, edge * 1.6);
+    col *= 1.0 - 0.3 * smoothstep(0.15, 0.8, edge * 1.6);
 
     // grão de filme (2–3 %) e o ruído pesado da abertura
     float g = hash13(vec3(gl_FragCoord.xy, floor(uTime * 24.0))) - 0.5;
