@@ -2,10 +2,10 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Caíque Alonso | Landing Pages</title>
     <meta name="description" content="Landing pages e sites de alta performance para pequenos negócios. Projetos para psicopedagogia, marcenaria e fotografia.">
-    <meta name="theme-color" content="#F2F1ED">
+    <meta name="theme-color" content="#0B0A0C">
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://portfoliocaiquealonsolp.netlify.app/">
@@ -14,10 +14,11 @@
     <meta property="og:description" content="Landing pages e sites de alta performance para pequenos negócios.">
     <meta property="og:image" content="https://i.ibb.co/qLGzsQvd/eusembgnew.png">
     <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://portfoliocaiquealonsolp.netlify.app/">
 
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23121212'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Geist,Arial,sans-serif' font-weight='600' font-size='24' fill='%23F2F1ED'%3ECA%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0A0C'/%3E%3Ctext x='29' y='44' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='34' fill='%23F4F2EF'%3Ec%3C/text%3E%3Ccircle cx='47' cy='41' r='4' fill='%23FF7A1F'/%3E%3C/svg%3E">
 
-    <!-- Esconde a abertura até o JS assumir; se ele falhar, a classe sai sozinha em 2,5 s -->
+    <!-- Esconde o texto do hero até o JS assumir a entrada; se ele falhar, a classe sai em 2,5 s -->
     <script>
         (function () {
             if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -27,244 +28,331 @@
         })();
     </script>
 
-    <link rel="preload" as="image" href="https://i.ibb.co/qLGzsQvd/eusembgnew.png" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/caique-hero.webp" fetchpriority="high">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <!-- fontes sem bloquear a primeira pintura -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Geist+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Geist+Mono:wght@400;500&display=swap"></noscript>
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/sections.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+            "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/index.js",
+            "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/",
+            "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.mjs"
+        }
+    }
+    </script>
+    <link rel="modulepreload" href="js/main.js">
 </head>
 <body>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <canvas class="palco" aria-hidden="true" data-palco></canvas>
 
-    <!-- CABEÇALHO -->
-    <header class="topo" data-topo>
-        <a class="topo__marca" href="#inicio">Caíque Alonso</a>
-        <p class="topo__meta">Desenvolvedor web</p>
-        <p class="topo__meta topo__hora">Brasil <span data-relogio>--:--</span></p>
-        <nav class="topo__nav" aria-label="Principal">
-            <ul class="topo__lista">
-                <li><a class="link-sublinhado" href="#projetos">Projetos</a></li>
-                <li><a class="link-sublinhado" href="#sobre">Sobre</a></li>
-                <li><a class="link-sublinhado" href="#contato">Contato</a></li>
+    <!-- NAV -->
+    <header class="nav" data-nav>
+        <a class="nav__logo" href="#inicio" aria-label="Caíque Alonso, início">caíque<span>.</span></a>
+        <nav aria-label="Principal">
+            <ul class="nav__links">
+                <li><a href="#projetos">Projetos</a></li>
+                <li><a href="#servicos">Serviços</a></li>
+                <li><a href="#metodo">Método</a></li>
             </ul>
         </nav>
-        <button class="topo__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-abrir>Menu</button>
+        <div class="nav__acoes">
+            <a class="botao botao--primario" href="#contato">
+                <span class="botao__texto">Pedir orçamento</span>
+                <span class="botao__seta" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></span>
+            </a>
+            <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-abrir>Menu</button>
+        </div>
     </header>
 
     <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-menu>
-        <button class="menu__fechar" type="button" data-menu-fechar>Fechar</button>
+        <div class="menu__topo">
+            <span class="nav__logo" aria-hidden="true">caíque<span>.</span></span>
+            <button class="nav__menu" type="button" data-menu-fechar>Fechar</button>
+        </div>
         <nav aria-label="Menu principal">
             <ul class="menu__lista">
                 <li><a class="menu__link" href="#projetos">Projetos</a></li>
-                <li><a class="menu__link" href="#sobre">Sobre</a></li>
+                <li><a class="menu__link" href="#servicos">Serviços</a></li>
+                <li><a class="menu__link" href="#metodo">Método</a></li>
                 <li><a class="menu__link" href="#contato">Contato</a></li>
             </ul>
         </nav>
+        <a class="botao botao--primario menu__cta" href="#contato">
+            <span class="botao__texto">Pedir orçamento</span>
+            <span class="botao__seta" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></span>
+        </a>
     </div>
 
     <main id="conteudo" tabindex="-1">
 
-        <!-- ABERTURA -->
-        <section class="abertura" id="inicio" aria-labelledby="abertura-titulo">
-            <p class="abertura__status" data-entra><span class="ponto" aria-hidden="true"></span>Disponível para novos projetos</p>
+        <!-- HERO -->
+        <section class="hero" id="inicio" aria-labelledby="hero-titulo" data-hero>
+            <img class="hero__foto" src="assets/caique-hero.webp" alt="Retrato de Caíque Alonso" width="700" height="710" fetchpriority="high" decoding="async" data-hero-foto>
 
-            <h1 class="abertura__titulo" id="abertura-titulo" data-linhas>Landing pages e sites de alta performance para pequenos negócios que querem vender mais.</h1>
-
-            <figure class="abertura__retrato" data-retrato>
-                <img src="https://i.ibb.co/qLGzsQvd/eusembgnew.png" alt="Retrato de Caíque Alonso" width="800" height="1000" fetchpriority="high" decoding="async" data-retrato-img>
-            </figure>
-
-            <div class="abertura__base">
-                <p class="abertura__texto" data-entra>Sou Caíque Alonso, desenvolvedor. Transformo ideias em interfaces vivas, com foco em clareza, velocidade e conversão.</p>
-                <div class="abertura__acoes" data-entra>
-                    <a class="botao botao--cheio" href="#projetos" data-magnetico>Ver projetos</a>
-                    <a class="botao botao--contorno" href="#contato" data-magnetico>Pedir orçamento</a>
+            <div class="hero__conteudo" data-hero-texto>
+                <p class="hero__eyebrow" data-entra>Desenvolvedor de landing pages</p>
+                <h1 class="hero__titulo glitch" id="hero-titulo" aria-label="Desenhado à mão. Codado para vender." data-glitch>
+                    <span class="glitch__base" aria-hidden="true">
+                        <span class="linha" data-linha>Desenhado</span>
+                        <span class="linha" data-linha>à mão.</span>
+                        <span class="linha" data-linha><span class="destaque">Codado para vender.</span></span>
+                    </span>
+                </h1>
+                <p class="hero__texto" data-entra>Landing pages e sites de alta performance para pequenos negócios que querem vender mais.</p>
+                <div class="hero__acoes" data-entra>
+                    <a class="botao botao--primario" href="#contato">
+                        <span class="botao__texto">Pedir orçamento</span>
+                        <span class="botao__seta" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></span>
+                    </a>
+                    <a class="botao botao--secundario" href="#projetos">
+                        <span class="botao__texto">Ver projetos</span>
+                        <span class="botao__seta" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></span>
+                    </a>
                 </div>
             </div>
         </section>
 
-        <!-- FAIXA COM IMAGEM -->
-        <div class="faixa" data-faixa>
-            <img class="faixa__img" src="https://i.ibb.co/sp9fRc06/fototech.png" alt="Textura tecnológica de circuitos" width="1600" height="900" loading="lazy" decoding="async" data-paralaxe>
-            <ul class="faixa__lista">
-                <li>Experiências imersivas</li>
-                <li>Alta performance</li>
-                <li>Design de conversão</li>
-                <li>Tecnologia web</li>
-            </ul>
-        </div>
+        <!-- FAIXA: projetos entregues (no lugar de logos de clientes) -->
+        <section class="faixa" aria-labelledby="faixa-titulo">
+            <p class="faixa__rotulo" id="faixa-titulo">Projetos entregues</p>
+            <div class="faixa__trilho">
+                <ul class="faixa__lista" data-faixa>
+                    <li>Espaço MotivaAção</li>
+                    <li>Mede Marcenaria</li>
+                    <li>Emily Lopes Fotografia</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- MANIFESTO -->
+        <section class="manifesto" aria-label="Manifesto">
+            <p class="manifesto__texto" data-manifesto>Sou Caíque Alonso, desenvolvedor. Transformo <span class="destaque">ideias</span> em interfaces vivas, com foco em clareza, velocidade e conversão.</p>
+        </section>
 
         <!-- PROJETOS -->
         <section class="projetos" id="projetos" aria-labelledby="projetos-titulo">
-            <div class="secao-cabeca">
-                <h2 class="secao-cabeca__titulo" id="projetos-titulo" data-linhas>Projetos selecionados</h2>
-                <p class="secao-cabeca__contagem" aria-hidden="true">(03)</p>
+            <div class="cabeca">
+                <h2 class="titulo" id="projetos-titulo">Projetos <span class="destaque">recentes.</span></h2>
+                <p class="cabeca__apoio"><span class="so-mouse">Passe o mouse numa linha: a lente amplia o projeto.</span><span class="so-toque">Toque numa linha para ver o projeto.</span></p>
             </div>
 
-            <div class="projetos__grade">
-                <article class="projeto projeto--1">
-                    <a class="projeto__link" href="https://espacomotivaacao.netlify.app/" target="_blank" rel="noopener" data-cursor-alvo>
-                        <figure class="projeto__quadro" data-revela-img>
-                            <img src="https://i.ibb.co/HT0hfPRK/Captura-de-tela-2026-03-28-212042.png" alt="Página inicial do site Espaço MotivaAção" width="1440" height="900" loading="lazy" decoding="async">
-                        </figure>
-                        <div class="projeto__meta" data-entra>
-                            <span class="projeto__numero">01</span>
-                            <h3 class="projeto__nome">Espaço MotivaAção</h3>
-                            <span class="projeto__tipo">Psicopedagogia</span>
-                            <span class="projeto__ano">2026</span>
-                            <svg class="projeto__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
-                        </div>
-                        <p class="projeto__descricao">Plataforma imersiva de Psicopedagogia. Foco em clareza, confiança e captação de leads.</p>
+            <ol class="lista" data-lista>
+                <li class="linha-projeto" data-projeto>
+                    <a class="linha-projeto__link" href="https://espacomotivaacao.netlify.app/" target="_blank" rel="noopener" data-projeto-link>
+                        <span class="linha-projeto__num">01</span>
+                        <span class="linha-projeto__nome">Espaço MotivaAção</span>
+                        <span class="linha-projeto__desc">Plataforma imersiva de Psicopedagogia. Foco em clareza, confiança e captação de leads.</span>
+                        <span class="linha-projeto__tags">Psicopedagogia</span>
+                        <span class="linha-projeto__ano">2026</span>
+                        <svg class="linha-projeto__seta" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg>
                     </a>
-                </article>
+                    <figure class="linha-projeto__previa">
+                        <img src="https://i.ibb.co/HT0hfPRK/Captura-de-tela-2026-03-28-212042.png" alt="Página inicial do site Espaço MotivaAção" width="1440" height="900" loading="lazy" decoding="async">
+                    </figure>
+                </li>
+                <li class="linha-projeto" data-projeto>
+                    <a class="linha-projeto__link" href="https://medemarcenaria.netlify.app/" target="_blank" rel="noopener" data-projeto-link>
+                        <span class="linha-projeto__num">02</span>
+                        <span class="linha-projeto__nome">Mede Marcenaria</span>
+                        <span class="linha-projeto__desc">Sofisticação em madeira traduzida para pixels. Design focado em produto.</span>
+                        <span class="linha-projeto__tags">Marcenaria</span>
+                        <span class="linha-projeto__ano">2026</span>
+                        <svg class="linha-projeto__seta" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg>
+                    </a>
+                    <figure class="linha-projeto__previa">
+                        <img src="https://i.ibb.co/mV9h6fqc/Captura-de-tela-2026-03-28-210550.png" alt="Página inicial do site Mede Marcenaria" width="1440" height="900" loading="lazy" decoding="async">
+                    </figure>
+                </li>
+                <li class="linha-projeto" data-projeto>
+                    <a class="linha-projeto__link" href="https://emilylopesportfoliofotografia.netlify.app/" target="_blank" rel="noopener" data-projeto-link>
+                        <span class="linha-projeto__num">03</span>
+                        <span class="linha-projeto__nome">Emily Lopes Fotografia</span>
+                        <span class="linha-projeto__desc">Uma ode digital à precisão fotográfica. Layout desenhado como um visor óptico de alta resolução.</span>
+                        <span class="linha-projeto__tags">Fotografia</span>
+                        <span class="linha-projeto__ano">2026</span>
+                        <svg class="linha-projeto__seta" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg>
+                    </a>
+                    <figure class="linha-projeto__previa">
+                        <img src="https://i.ibb.co/B5HNGsWr/Captura-de-tela-2026-03-28-211221.png" alt="Página inicial do site Emily Lopes Fotografia" width="1440" height="900" loading="lazy" decoding="async">
+                    </figure>
+                </li>
+            </ol>
+            <div class="lente-vidro" aria-hidden="true" data-lente-vidro><div class="lente-vidro__conteudo" data-lente-conteudo></div></div>
+        </section>
 
-                <article class="projeto projeto--2">
-                    <a class="projeto__link" href="https://medemarcenaria.netlify.app/" target="_blank" rel="noopener" data-cursor-alvo>
-                        <figure class="projeto__quadro" data-revela-img>
-                            <img src="https://i.ibb.co/mV9h6fqc/Captura-de-tela-2026-03-28-210550.png" alt="Página inicial do site Mede Marcenaria" width="1440" height="900" loading="lazy" decoding="async">
-                        </figure>
-                        <div class="projeto__meta" data-entra>
-                            <span class="projeto__numero">02</span>
-                            <h3 class="projeto__nome">Mede Marcenaria</h3>
-                            <span class="projeto__tipo">Marcenaria</span>
-                            <span class="projeto__ano">2026</span>
-                            <svg class="projeto__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
-                        </div>
-                        <p class="projeto__descricao">Sofisticação em madeira traduzida para pixels. Design focado em produto.</p>
-                    </a>
-                </article>
-
-                <article class="projeto projeto--3">
-                    <a class="projeto__link" href="https://emilylopesportfoliofotografia.netlify.app/" target="_blank" rel="noopener" data-cursor-alvo>
-                        <figure class="projeto__quadro" data-revela-img>
-                            <img src="https://i.ibb.co/B5HNGsWr/Captura-de-tela-2026-03-28-211221.png" alt="Página inicial do site Emily Lopes Fotografia" width="1440" height="900" loading="lazy" decoding="async">
-                        </figure>
-                        <div class="projeto__meta" data-entra>
-                            <span class="projeto__numero">03</span>
-                            <h3 class="projeto__nome">Emily Lopes Fotografia</h3>
-                            <span class="projeto__tipo">Fotografia</span>
-                            <span class="projeto__ano">2026</span>
-                            <svg class="projeto__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
-                        </div>
-                        <p class="projeto__descricao">Uma ode digital à precisão fotográfica. Layout desenhado como um visor óptico de alta resolução.</p>
-                    </a>
-                </article>
+        <!-- SERVIÇOS -->
+        <section class="servicos" id="servicos" aria-labelledby="servicos-titulo">
+            <div class="cabeca">
+                <h2 class="titulo" id="servicos-titulo">Escolha seus serviços. <span class="destaque">Monte seu briefing.</span></h2>
+                <p class="cabeca__apoio">Adicione o que faz sentido para o seu negócio. O resumo vai junto no pedido de orçamento.</p>
             </div>
+            <div class="carrossel" data-carrossel tabindex="0" aria-label="Serviços"></div>
+            <div class="abas" role="tablist" aria-label="Ir para o serviço" data-abas></div>
+        </section>
+
+        <!-- MÉTODO -->
+        <section class="metodo" id="metodo" aria-labelledby="metodo-titulo">
+            <div class="cabeca">
+                <h2 class="titulo" id="metodo-titulo">Um <span class="destaque">método</span> sem enrolação.</h2>
+            </div>
+            <ol class="passos">
+                <li class="passo">
+                    <span class="passo__num">01</span>
+                    <div class="passo__mock passo__mock--conversa" aria-hidden="true"><i></i><i></i><i></i></div>
+                    <h3 class="passo__titulo">Primeiro, eu escuto.</h3>
+                    <p class="passo__texto">Entendo o seu negócio e quem compra de você. Cada seção é pensada para levar o visitante a pedir orçamento ou falar com você.</p>
+                    <p class="passo__pilar">Design de conversão</p>
+                </li>
+                <li class="passo">
+                    <span class="passo__num">02</span>
+                    <div class="passo__mock passo__mock--tela" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                    <h3 class="passo__titulo">Depois, eu crio.</h3>
+                    <p class="passo__texto">Páginas com movimento e ritmo, pensadas para prender a atenção. Código limpo, responsivo e fácil de manter.</p>
+                    <p class="passo__pilar">Experiências imersivas · Tecnologia web</p>
+                </li>
+                <li class="passo">
+                    <span class="passo__num">03</span>
+                    <div class="passo__mock passo__mock--grafico" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                    <h3 class="passo__titulo">Por fim, você vende.</h3>
+                    <p class="passo__texto">Carregamento rápido em qualquer celular, sem peso desnecessário. O site no ar, pronto para receber clientes.</p>
+                    <p class="passo__pilar">Alta performance</p>
+                </li>
+            </ol>
+            <div class="scores" data-scores hidden></div>
         </section>
 
         <!-- SOBRE -->
         <section class="sobre" id="sobre" aria-labelledby="sobre-titulo">
-            <div class="secao-cabeca">
-                <h2 class="secao-cabeca__titulo" id="sobre-titulo" data-linhas>Sobre</h2>
-            </div>
-
+            <p class="sobre__fundo" aria-hidden="true">Sobre</p>
             <div class="sobre__grade">
-                <figure class="sobre__foto" data-revela-img>
-                    <img src="https://i.ibb.co/JFSkS3Nt/a2-JPG.png" alt="Caíque Alonso" width="800" height="1000" loading="lazy" decoding="async" data-paralaxe>
+                <figure class="sobre__foto">
+                    <img src="https://i.ibb.co/qLGzsQvd/eusembgnew.png" alt="Retrato de Caíque Alonso" width="800" height="1000" loading="lazy" decoding="async">
+                    <h2 class="sobre__nome" id="sobre-titulo">Caíque <span class="destaque">Alonso</span></h2>
                 </figure>
-
                 <div class="sobre__texto">
+                    <p class="sobre__meta"><span>Desenvolvedor web · Brasil</span><span>Brasília <time data-relogio>--:--</time></span></p>
                     <p class="sobre__frase" data-palavras>Desenvolvedor focado em inovação visual. Minha missão é ir além do código básico: busco a intersecção perfeita entre conversão e design, para que o site do seu negócio seja tão bom quanto o que você entrega.</p>
-
-                    <dl class="sobre__lista">
-                        <div class="sobre__item" data-entra>
-                            <dt>Experiências imersivas</dt>
-                            <dd>Páginas com movimento e ritmo, pensadas para prender a atenção.</dd>
-                        </div>
-                        <div class="sobre__item" data-entra>
-                            <dt>Alta performance</dt>
-                            <dd>Carregamento rápido em qualquer celular, sem peso desnecessário.</dd>
-                        </div>
-                        <div class="sobre__item" data-entra>
-                            <dt>Design de conversão</dt>
-                            <dd>Cada seção leva o visitante a pedir orçamento ou falar com você.</dd>
-                        </div>
-                        <div class="sobre__item" data-entra>
-                            <dt>Tecnologia web</dt>
-                            <dd>Código limpo, responsivo e fácil de manter.</dd>
-                        </div>
-                    </dl>
+                    <p class="sobre__status"><span class="ponto" aria-hidden="true"></span>Disponível para novos projetos</p>
                 </div>
             </div>
         </section>
 
+        <!-- DEPOIMENTOS: só aparece se DEPOIMENTOS (js/config.js) tiver conteúdo -->
+        <section class="depoimentos" id="depoimentos" aria-labelledby="depoimentos-titulo" hidden data-depoimentos>
+            <div class="cabeca">
+                <h2 class="titulo" id="depoimentos-titulo">Quem contratou <span class="destaque">conta melhor.</span></h2>
+            </div>
+            <div class="depoimentos__lista" data-depoimentos-lista></div>
+        </section>
+
         <!-- CONTATO -->
         <section class="contato" id="contato" aria-labelledby="contato-titulo">
-            <div class="contato__palco">
-                <img class="contato__fundo" src="https://images.pexels.com/photos/6424587/pexels-photo-6424587.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=2000" alt="Mesa de trabalho com computador" width="2000" height="1333" loading="lazy" decoding="async" data-paralaxe>
+            <div class="cabeca">
+                <h2 class="titulo" id="contato-titulo">Vamos falar do <span class="destaque">seu projeto.</span></h2>
+            </div>
+            <div class="contato__cartao">
+                <div class="contato__lado">
+                    <p class="contato__texto">Preencha os dados abaixo e entrarei em contato para tirarmos sua ideia do papel.</p>
+                    <ul class="contato__redes">
+                        <li><a href="#" data-link="whatsapp">WhatsApp</a></li>
+                        <li><a href="#" data-link="instagram">Instagram</a></li>
+                        <li><a href="#" data-link="linkedin">LinkedIn</a></li>
+                    </ul>
+                </div>
 
-                <div class="contato__grade">
-                    <div class="contato__chamada">
-                        <h2 class="contato__titulo" id="contato-titulo" data-linhas>Vamos tirar sua ideia do papel?</h2>
-                        <ul class="contato__redes">
-                            <li><a class="link-sublinhado" href="#" data-link="whatsapp">WhatsApp</a></li>
-                            <li><a class="link-sublinhado" href="#" data-link="instagram">Instagram</a></li>
-                            <li><a class="link-sublinhado" href="#" data-link="linkedin">LinkedIn</a></li>
-                        </ul>
+                <form class="formulario" action="https://app.us18.list-manage.com/subscribe/post?u=cefea12796e7a75ec436066b2&amp;id=c2e28da9df&amp;f_id=00eeabe6f0" method="post" id="mc-embedded-subscribe-form" name="mc-embedded-subscribe-form" target="_blank" aria-labelledby="formulario-titulo">
+                    <h3 class="formulario__titulo" id="formulario-titulo">Pedir orçamento</h3>
+                    <div class="formulario__briefing" hidden data-briefing-resumo></div>
+                    <div class="formulario__campos">
+                        <div class="campo">
+                            <label class="campo__rotulo" for="mce-FNAME">Nome</label>
+                            <input class="campo__entrada" type="text" name="FNAME" id="mce-FNAME" placeholder="Seu nome" autocomplete="given-name">
+                        </div>
+                        <div class="campo">
+                            <label class="campo__rotulo" for="mce-LNAME">Sobrenome</label>
+                            <input class="campo__entrada" type="text" name="LNAME" id="mce-LNAME" placeholder="Seu sobrenome" autocomplete="family-name">
+                        </div>
+                        <div class="campo campo--largo">
+                            <label class="campo__rotulo" for="mce-EMAIL">E-mail *</label>
+                            <input class="campo__entrada" type="email" name="EMAIL" id="mce-EMAIL" placeholder="voce@email.com" autocomplete="email" required>
+                        </div>
+                        <div class="campo campo--largo">
+                            <label class="campo__rotulo" for="mce-PHONE">Telefone / WhatsApp</label>
+                            <input class="campo__entrada" type="tel" name="PHONE" id="mce-PHONE" placeholder="+55 (11) 90000-0000" autocomplete="tel">
+                        </div>
                     </div>
 
-                    <form class="formulario" action="https://app.us18.list-manage.com/subscribe/post?u=cefea12796e7a75ec436066b2&amp;id=c2e28da9df&amp;f_id=00eeabe6f0" method="post" id="mc-embedded-subscribe-form" name="mc-embedded-subscribe-form" target="_blank" aria-labelledby="formulario-titulo" data-entra>
-                        <h3 class="formulario__titulo" id="formulario-titulo">Pedir orçamento</h3>
-                        <p class="formulario__texto">Preencha os dados abaixo e entrarei em contato para tirarmos sua ideia do papel.</p>
+                    <!-- Honeypot do Mailchimp contra bots -->
+                    <div class="formulario__honeypot" aria-hidden="true">
+                        <input type="text" name="b_cefea12796e7a75ec436066b2_c2e28da9df" tabindex="-1" value="">
+                    </div>
 
-                        <div class="formulario__campos">
-                            <div class="campo">
-                                <label class="campo__rotulo" for="mce-FNAME">Nome</label>
-                                <input class="campo__entrada" type="text" name="FNAME" id="mce-FNAME" placeholder="Seu nome" autocomplete="given-name">
-                            </div>
-                            <div class="campo">
-                                <label class="campo__rotulo" for="mce-LNAME">Sobrenome</label>
-                                <input class="campo__entrada" type="text" name="LNAME" id="mce-LNAME" placeholder="Seu sobrenome" autocomplete="family-name">
-                            </div>
-                            <div class="campo campo--largo">
-                                <label class="campo__rotulo" for="mce-EMAIL">E-mail *</label>
-                                <input class="campo__entrada" type="email" name="EMAIL" id="mce-EMAIL" placeholder="voce@email.com" autocomplete="email" required>
-                            </div>
-                            <div class="campo campo--largo">
-                                <label class="campo__rotulo" for="mce-PHONE">Telefone / WhatsApp</label>
-                                <input class="campo__entrada" type="tel" name="PHONE" id="mce-PHONE" placeholder="+55 (11) 90000-0000" autocomplete="tel">
-                            </div>
-                        </div>
+                    <button class="botao botao--primario formulario__enviar" type="submit" name="subscribe" id="mc-embedded-subscribe">
+                        <span class="botao__texto">Enviar pedido</span>
+                        <span class="botao__seta" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></span>
+                    </button>
+                </form>
+            </div>
+        </section>
 
-                        <!-- Honeypot do Mailchimp contra bots -->
-                        <div class="formulario__honeypot" aria-hidden="true">
-                            <input type="text" name="b_cefea12796e7a75ec436066b2_c2e28da9df" tabindex="-1" value="">
-                        </div>
-
-                        <button class="botao botao--cheio formulario__enviar" type="submit" name="subscribe" id="mc-embedded-subscribe">Enviar pedido</button>
-                    </form>
-                </div>
+        <!-- CTA FINAL -->
+        <section class="final" aria-labelledby="final-titulo">
+            <h2 class="titulo final__titulo" id="final-titulo">Uma ideia parada? <span class="destaque">A gente tira do papel.</span></h2>
+            <div class="final__grade">
+                <a class="botao botao--primario" href="#contato">
+                    <span class="botao__texto">Pedir orçamento</span>
+                    <span class="botao__seta" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></span>
+                </a>
+                <nav class="final__coluna" aria-label="Nesta página">
+                    <p class="final__rotulo">Nesta página</p>
+                    <ul>
+                        <li><a href="#projetos">Projetos</a></li>
+                        <li><a href="#servicos">Serviços</a></li>
+                        <li><a href="#metodo">Método</a></li>
+                        <li><a href="#sobre">Sobre</a></li>
+                        <li><a href="#contato">Contato</a></li>
+                    </ul>
+                </nav>
+                <nav class="final__coluna" aria-label="Redes">
+                    <p class="final__rotulo">Redes</p>
+                    <ul>
+                        <li><a href="#" data-link="whatsapp">WhatsApp</a></li>
+                        <li><a href="#" data-link="instagram">Instagram</a></li>
+                        <li><a href="#" data-link="linkedin">LinkedIn</a></li>
+                    </ul>
+                </nav>
             </div>
         </section>
     </main>
 
     <!-- RODAPÉ -->
-    <footer class="rodape">
-        <div class="rodape__grade">
-            <p class="rodape__chamada">Tem um projeto em mente? <a class="link-sublinhado" href="#contato">Vamos conversar.</a></p>
-            <ul class="rodape__links">
-                <li><a class="link-sublinhado" href="#projetos">Projetos</a></li>
-                <li><a class="link-sublinhado" href="#sobre">Sobre</a></li>
-                <li><a class="link-sublinhado" href="#contato">Contato</a></li>
-            </ul>
-            <ul class="rodape__links">
-                <li><a class="link-sublinhado" href="#" data-link="whatsapp">WhatsApp</a></li>
-                <li><a class="link-sublinhado" href="#" data-link="instagram">Instagram</a></li>
-                <li><a class="link-sublinhado" href="#" data-link="linkedin">LinkedIn</a></li>
-            </ul>
-        </div>
-        <p class="rodape__nome" aria-hidden="true">Caíque Alonso</p>
+    <footer class="rodape" data-rodape>
+        <p class="rodape__marca" aria-hidden="true">caíque<span>.</span></p>
         <div class="rodape__base">
             <p>© 2026 Caíque Alonso</p>
-            <a class="link-sublinhado" href="#inicio">Voltar ao topo</a>
+            <a href="#inicio">Voltar ao topo</a>
         </div>
     </footer>
 
-    <div class="cursor" aria-hidden="true" data-cursor><span>Ver site</span></div>
+    <!-- Briefing: aparece quando há serviço adicionado -->
+    <div class="estimador" hidden data-estimador>
+        <p class="estimador__texto" data-estimador-texto></p>
+        <a class="botao botao--primario" href="#contato" data-estimador-ir>
+            <span class="botao__texto">Montar briefing</span>
+            <span class="botao__seta" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></span>
+        </a>
+    </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-    <script src="script.js" defer></script>
+    <script type="module" src="js/main.js"></script>
 </body>
 </html>

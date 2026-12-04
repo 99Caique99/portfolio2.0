@@ -10,12 +10,28 @@ export const LINKS = {
     linkedin: '#'
 };
 
-/* Serviços. A CONFIRMAR: o Caíque preenche preço (aPartirDe) e prazo.
-   aPartirDe: null => "Sob consulta". prazo: null => não aparece. */
+/* Serviços. A CONFIRMAR: o Caíque revisa os textos e preenche preço (aPartirDe, em R$) e prazo.
+   aPartirDe: null => "Sob consulta". prazo: null => não aparece. Nada de número inventado.
+   captura: imagem de um projeto entregue que mostra esse tipo de trabalho. */
 export const SERVICOS = [
-    { id: 'landing', numero: '01', categoria: 'Lançar', titulo: 'Landing page', descricao: 'A CONFIRMAR', aPartirDe: null, prazo: null },
-    { id: 'institucional', numero: '02', categoria: 'Construir', titulo: 'Site institucional', descricao: 'A CONFIRMAR', aPartirDe: null, prazo: null },
-    { id: 'portfolio', numero: '03', categoria: 'Mostrar', titulo: 'Portfólio', descricao: 'A CONFIRMAR', aPartirDe: null, prazo: null }
+    {
+        id: 'landing', numero: '01', categoria: 'Lançar', titulo: 'Landing page',
+        descricao: 'Uma página feita para converter: estrutura, texto, design e código, no ar e pronta para receber clientes.',
+        aPartirDe: null, prazo: null,
+        captura: 'https://i.ibb.co/HT0hfPRK/Captura-de-tela-2026-03-28-212042.png'
+    },
+    {
+        id: 'institucional', numero: '02', categoria: 'Construir', titulo: 'Site institucional',
+        descricao: 'Algumas páginas para apresentar o seu negócio com clareza, aparecer no Google e passar confiança.',
+        aPartirDe: null, prazo: null,
+        captura: 'https://i.ibb.co/mV9h6fqc/Captura-de-tela-2026-03-28-210550.png'
+    },
+    {
+        id: 'portfolio', numero: '03', categoria: 'Mostrar', titulo: 'Portfólio',
+        descricao: 'Um lugar para o seu trabalho brilhar: galeria rápida, leve e com cara de você.',
+        aPartirDe: null, prazo: null,
+        captura: 'https://i.ibb.co/B5HNGsWr/Captura-de-tela-2026-03-28-211221.png'
+    }
 ];
 
 /* Depoimentos reais apenas. Vazio => a seção não aparece. */
@@ -35,7 +51,7 @@ export const HERO = {
     // Imagem provisória (só para testes).
     fotoProvisoria: new URL('../assets/placeholder-busto.png', import.meta.url).href,
     // Lente revelando a foto colorida (true) ou em P&B tipo mármore (false).
-    lenteColorida: false,
+    lenteColorida: true,   // aprovado pelo Caíque em 04/12
     // Pontos do rosto para o passeio da lente, em proporção da foto (0..1).
     rosto: [
         { nome: 'olho esquerdo', u: 0.305, v: 0.43 },

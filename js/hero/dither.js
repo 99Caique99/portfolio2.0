@@ -245,7 +245,19 @@ export function texturaDaLente(img, { colorida = false, altura = 1280 } = {}) {
     const ctx = c.getContext('2d', { willReadFrequently: true });
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, 0, 0, w, h);
-    if (colorida) return c;
+    if (colorida) {
+        // a foto veio com luz vermelha do fundo: tira um pouco da dominante e da saturação
+        const dados = ctx.getImageData(0, 0, w, h), d = dados.data;
+        for (let i = 0; i < d.length; i += 4) {
+            const r = d[i] * 0.93, g = d[i + 1], b = d[i + 2] * 1.04;
+            const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            d[i] = Math.min(255, l + (r - l) * 0.78);
+            d[i + 1] = Math.min(255, l + (g - l) * 0.78);
+            d[i + 2] = Math.min(255, l + (b - l) * 0.78);
+        }
+        ctx.putImageData(dados, 0, 0);
+        return c;
+    }
     const dados = ctx.getImageData(0, 0, w, h);
     const d = dados.data;
     const g = new Float32Array(w * h);

@@ -95,6 +95,7 @@ export class HeroScene {
         this._criarEstrelas(sv, sf);
         this._criarPontos(noise + nv, nf);
         this._criarLente(lv, lf);
+        this.usarLenteColorida(this.p.lenteColorida);
 
         this.lente = new Lens({ trilha: () => this.trilhaDoRosto() });
         this.lente.parado = this.reduzido;
