@@ -78,6 +78,7 @@ h1, h2, h3, p { margin: 0; }
     background-size: 200% 100%;
     background-position: 0 0;
     color: #fff;
+    box-shadow: 0 10px 30px -10px rgba(255, 92, 40, .65);
 }
 .botao--primario:hover, .botao--primario:focus-visible { background-position: 100% 0; }
 

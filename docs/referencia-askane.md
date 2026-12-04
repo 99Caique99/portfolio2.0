@@ -5,8 +5,7 @@ Data: 04/12/2026.
 ## Como foi estudado
 
 - **Site ao vivo:** o ambiente de desenvolvimento não abre askane.agency (rede bloqueada) e o Chrome do Caíque não estava conectado. Só deu para ler o HTML da home por um leitor de páginas, sem CSS, scripts ou imagens.
-- **Vídeo de referência:** não veio junto com o pedido. **Pendente:** o Caíque enviar o vídeo.
-- Por isso, o visual (cores, fontes, lente, dissolução) segue a descrição do prompt (seção 2). Quando o vídeo chegar, confiro item por item e anoto aqui.
+- **Vídeo de referência:** recebido em 04/12 (20 s, 1354 × 600). Estudado por quadros extraídos a 1 por segundo, mais quadros cheios do hero.
 
 ## O que o HTML do site confirma
 
@@ -28,6 +27,19 @@ Data: 04/12/2026.
 | Rodapé com wordmark | Logo, links e "© 2026 Askane Agency" | Confirmado; holofote não verificável sem CSS/JS |
 
 - O site é feito em **Webflow** (meta generator). O HTML não mostra se o hero usa WebGL: pode ser imagem com efeito em JS. Isso não muda a nossa implementação.
+
+## O que o vídeo mostra (e o que mudou no protótipo)
+
+- **Fundo:** além das estrelas, há uma **grade regular de pontos bem apagados** cobrindo a tela toda (passo de ~6 px). Não estava no prompt. Adicionado.
+- **Título do hero:** bem menor do que o `--h1` do prompt. Cada linha ocupa ~17 % da largura. `--h1` agora é `clamp(2.6rem, 1rem + 3.9vw, 5.25rem)`.
+- **Eyebrow:** sans comum em laranja, sem caixa alta nem mono. Ajustado.
+- **Lente:** ampliação maior (~2×), barril discreto, franja iridescente só em manchas na borda, contorno rosa fino. Linhas: horizontais quase retas, um **meridiano vertical tracejado**, curvas na base e um círculo pequeno no alto à direita. Ampliação 2,0 (desktop), barril 0,5, iridescência 0,5 e meridiano tracejado.
+- **Halo:** mais sutil, rosado. Intensidade 0,55.
+- **Botão primário:** tem um brilho laranja embaixo. Adicionado.
+- **Dissolução:** confirmada. O busto vira poeira para a direita e para baixo, a lente segue visível um tempo e o texto faz o glitch.
+- **Projetos (divergência):** no hover, a lente do vídeo aparece como um **vidro escuro que amplia a própria linha** (texto e tags), não como a captura colorida do projeto. Vou seguir o prompt (captura em cor), mas dá para fazer igual ao vídeo se o Caíque preferir.
+- **Equipe:** palavra gigante "En équipe" em contorno ao fundo, com os nomes em serifa itálica. Confere com o prompt.
+- **Rodapé:** wordmark gigante com holofote laranja seguindo o cursor. Confere.
 
 ## Decisões técnicas do protótipo (e por quê)
 

@@ -25,7 +25,9 @@ float gridLines(vec2 q, float z){
   l = max(l, aaLine(s.y - 0.42, uGridW));
   l = max(l, aaLine(s.y + 0.05, uGridW));
   l = max(l, aaLine(s.y + 0.55, uGridW));
-  l = max(l, aaLine(s.x, uGridW) * step(0.0, s.z));
+  // meridiano tracejado, como no vídeo
+  float traco = step(0.5, fract(s.y * 9.0));
+  l = max(l, aaLine(s.x, uGridW) * step(0.0, s.z) * traco);
   // círculo pequeno e fixo perto da borda superior direita
   l = max(l, aaLine(length(q - vec2(0.46, -0.52)) - 0.11, uGridW));
   return l;

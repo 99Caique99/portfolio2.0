@@ -24,12 +24,12 @@ export const PADRAO = {
     erosao: 1,
     raioLente: null,       // null => automático
     ampliacao: null,       // null => 1,5 / 1,7
-    barril: 0.9,
+    barril: 0.5,
     aberracao: 0.018,
-    iridescencia: 1,
+    iridescencia: 0.5,
     espessuraGrade: 1,
     intensidadeGrade: 0.6,
-    halo: 1,
+    halo: 0.55,
     bojo: 6,
     aditivo: false,
     lenteColorida: false,
@@ -111,18 +111,8 @@ export class HeroScene {
 
     /* ---------- Objetos ---------- */
     _criarEstrelas(vs, fs) {
-        const mobile = window.matchMedia('(max-width: 767px)').matches;
-        const n = mobile ? 400 : 900;
-        const pos = new Float32Array(n * 2), rnd = new Float32Array(n * 4);
-        for (let i = 0; i < n; i++) {
-            pos[i * 2] = Math.random();
-            pos[i * 2 + 1] = Math.random() * 1.1;
-            for (let j = 0; j < 4; j++) rnd[i * 4 + j] = Math.random();
-        }
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-        g.setAttribute('aPos', new THREE.BufferAttribute(pos, 2));
-        g.setAttribute('aRand', new THREE.BufferAttribute(rnd, 4));
+        this._vsEstrelas = vs;
+        this._fsEstrelas = fs;
         this.uEstrelas = {
             uTime: { value: 0 }, uDpr: { value: 1 }, uScroll: { value: 0 },
             uAlpha: { value: 1 }, uView: { value: new THREE.Vector2(1, 1) }
@@ -131,10 +121,40 @@ export class HeroScene {
             vertexShader: vs, fragmentShader: fs, uniforms: this.uEstrelas,
             transparent: true, depthTest: false, depthWrite: false
         });
-        this.estrelas = new THREE.Points(g, m);
+        this.estrelas = new THREE.Points(new THREE.BufferGeometry(), m);
         this.estrelas.frustumCulled = false;
         this.estrelas.renderOrder = 0;
         this.scene.add(this.estrelas);
+    }
+
+    /* Estrelas aleatórias + grade regular de pontos apagados (como no fundo do askane).
+       Refeita só quando o tamanho da tela muda. */
+    _geometriaEstrelas() {
+        const mobile = this.W < 768;
+        const n = mobile ? 400 : 900;
+        const passo = 6;
+        const gx = Math.ceil(this.W / passo), gy = Math.ceil(this.H / passo);
+        const total = n + gx * gy;
+        const pos = new Float32Array(total * 2), rnd = new Float32Array(total * 4), kind = new Float32Array(total);
+        for (let i = 0; i < n; i++) {
+            pos[i * 2] = Math.random();
+            pos[i * 2 + 1] = Math.random() * 1.1;
+            for (let j = 0; j < 4; j++) rnd[i * 4 + j] = Math.random();
+        }
+        let i = n;
+        for (let y = 0; y < gy; y++) for (let x = 0; x < gx; x++, i++) {
+            pos[i * 2] = (x * passo + 0.5) / this.W;
+            pos[i * 2 + 1] = (y * passo + 0.5) / this.H;
+            rnd[i * 4] = Math.random();
+            kind[i] = 1;
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(total * 3), 3));
+        g.setAttribute('aPos', new THREE.BufferAttribute(pos, 2));
+        g.setAttribute('aRand', new THREE.BufferAttribute(rnd, 4));
+        g.setAttribute('aKind', new THREE.BufferAttribute(kind, 1));
+        this.estrelas.geometry.dispose();
+        this.estrelas.geometry = g;
     }
 
     _criarPontos(vs, fs) {
@@ -191,6 +211,21 @@ export class HeroScene {
         this.uLente.uPhoto.value = sim ? this.texturas.cor : this.texturas.mono;
     }
 
+    /* Troca a foto sem recarregar (o protótipo usa para carregar a foto do computador). */
+    trocarFoto(img, rotulo = 'arquivo local') {
+        this.img = img;
+        this.info.fonteFoto = rotulo;
+        this.info.recorte = avaliarRecorte(img);
+        this.texturas.mono.dispose();
+        this.texturas.mono = new THREE.CanvasTexture(texturaDaLente(img, { colorida: false }));
+        this.texturas.mono.colorSpace = THREE.NoColorSpace;
+        this.texturas.mono.minFilter = THREE.LinearMipmapLinearFilter;
+        if (this.texturas.cor) { this.texturas.cor.dispose(); this.texturas.cor = null; }
+        this.usarLenteColorida(this.p.lenteColorida);
+        this._quadro();
+        this._reconstruir();
+    }
+
     /* ---------- Geometria ---------- */
     _reconstruir() {
         this.bp = breakpointAtual(this.W);
@@ -228,6 +263,7 @@ export class HeroScene {
         this.camera.bottom = this.H;
         this.camera.updateProjectionMatrix();
         this.uEstrelas.uView.value.set(this.W, this.H);
+        this._geometriaEstrelas();
         this._quadro();
     }
 
@@ -353,7 +389,7 @@ export class HeroScene {
         ul.uTime.value = t;
         ul.uLensR.value = R;
         ul.uSquash.value.set(sx, sy, ss);
-        ul.uMag.value = p.ampliacao ?? (this.mobile ? 1.5 : 1.7);
+        ul.uMag.value = p.ampliacao ?? (this.mobile ? 1.6 : 2.0);
         ul.uBarrel.value = p.barril;
         ul.uCA.value = p.aberracao;
         ul.uIrid.value = p.iridescencia;

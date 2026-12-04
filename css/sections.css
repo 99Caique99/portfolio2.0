@@ -50,11 +50,9 @@
 .hero__foto.is-oculta { opacity: 0; }
 .hero__conteudo { position: relative; max-width: 640px; }
 .hero__eyebrow {
-    display: inline-flex; align-items: center; gap: 10px;
-    font-family: var(--mono); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase;
+    font-size: .95rem; font-weight: 500;
     color: var(--orange); margin-bottom: 18px;
 }
-.hero__eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 12px var(--orange); }
 .hero__titulo {
     position: relative;
     font-size: var(--h1); font-weight: 600; line-height: .95; letter-spacing: -.045em;
@@ -77,6 +75,6 @@
 @media (min-width: 768px) {
     .hero { justify-content: center; padding-top: 96px; }
     .hero::before { display: none; }
-    .hero__conteudo { max-width: min(54vw, 760px); }
+    .hero__conteudo { max-width: min(46vw, 640px); }
     .hero__titulo .destaque { white-space: nowrap; }
 }

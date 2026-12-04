@@ -23,7 +23,13 @@
             padding: 8px 10px; max-width: 320px; white-space: pre-wrap; pointer-events: none;
         }
         .lil-gui.root { z-index: 40; --font-family: var(--mono); }
-        @media (max-width: 767px) { .debug-info { display: none; } }
+        .foto-botao {
+            position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 35;
+            min-height: 44px; padding: 0 16px; border-radius: 8px; cursor: pointer;
+            background: var(--surface-2); border: 1px solid rgba(255, 77, 109, .6); color: var(--text);
+            font: 600 .85rem var(--sans);
+        }
+        @media (max-width: 767px) { .debug-info { display: none; } .foto-botao { left: 12px; right: 12px; } }
     </style>
     <script type="importmap">
     {
