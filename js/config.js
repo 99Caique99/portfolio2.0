@@ -27,27 +27,28 @@ export const SCORES = null;
 
 /* Hero ------------------------------------------------------------------ */
 export const HERO = {
-    // Foto oficial (DOM, SEO). O WebGL tenta esta URL com CORS primeiro.
-    foto: 'https://i.ibb.co/qLGzsQvd/eusembgnew.png',
-    // Cópia local para o WebGL, caso o i.ibb.co não mande CORS.
-    fotoLocal: new URL('../assets/eu.png', import.meta.url).href,
-    // Imagem provisória enquanto a cópia local não existe (só para testes).
+    // Foto do hero: enviada pelo Caíque em 04/12/2026 (fundo removido aqui, com canal alfa).
+    // Arquivo local, então o WebGL não depende de CORS.
+    foto: new URL('../assets/caique-hero.webp', import.meta.url).href,
+    // Reserva: a foto antiga do site (i.ibb.co), se o arquivo local faltar.
+    fotoLocal: 'https://i.ibb.co/qLGzsQvd/eusembgnew.png',
+    // Imagem provisória (só para testes).
     fotoProvisoria: new URL('../assets/placeholder-busto.png', import.meta.url).href,
     // Lente revelando a foto colorida (true) ou em P&B tipo mármore (false).
     lenteColorida: false,
     // Pontos do rosto para o passeio da lente, em proporção da foto (0..1).
-    // Ajustar à mão quando a foto real entrar (o protótipo tem ?grade para isso).
     rosto: [
-        { nome: 'olho esquerdo', u: 0.405, v: 0.262 },
-        { nome: 'olho direito', u: 0.575, v: 0.262 },
-        { nome: 'nariz', u: 0.49, v: 0.345 },
-        { nome: 'boca', u: 0.49, v: 0.405 },
-        { nome: 'testa', u: 0.49, v: 0.175 }
+        { nome: 'olho esquerdo', u: 0.305, v: 0.43 },
+        { nome: 'olho direito', u: 0.415, v: 0.425 },
+        { nome: 'nariz', u: 0.32, v: 0.5 },
+        { nome: 'boca', u: 0.335, v: 0.575 },
+        { nome: 'orelha', u: 0.68, v: 0.48 },
+        { nome: 'testa', u: 0.44, v: 0.3 }
     ],
     // Enquadramento da foto, em frações da viewport (x, y e largura).
     // A altura sai da proporção da imagem.
     quadro: {
-        celular: { x: -0.29, y: -0.04, w: 1.6 },
-        desktop: { x: 0.43, y: -0.12, w: 0.62 }
+        celular: { x: -0.12, y: -0.02, w: 1.3 },
+        desktop: { x: 0.4, y: -0.1, w: 0.66 }
     }
 };

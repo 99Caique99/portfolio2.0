@@ -5,7 +5,7 @@
     "src": "https://i.ibb.co/qLGzsQvd/eusembgnew.png",
     "alt": "Retrato de Caíque Alonso",
     "copia_local": "assets/eu.png",
-    "observacao": "PNG recortado com canal alfa. É a única foto pessoal do site novo (hero e Sobre). A cópia local é para o WebGL caso o i.ibb.co não mande CORS; a <img> do DOM continua com a URL original."
+    "observacao": "Foto antiga do site. Continua no og:image; no hero foi trocada pela foto nova (foto_hero). Fica de reserva no WebGL."
   },
   "imagens_removidas": [
     "https://i.ibb.co/JFSkS3Nt/a2-JPG.png",
@@ -54,16 +54,35 @@
     "action": "https://app.us18.list-manage.com/subscribe/post?u=cefea12796e7a75ec436066b2&id=c2e28da9df&f_id=00eeabe6f0",
     "method": "post",
     "target": "_blank",
-    "campos": ["FNAME", "LNAME", "EMAIL", "PHONE"],
-    "ids_campos": ["mce-FNAME", "mce-LNAME", "mce-EMAIL", "mce-PHONE"],
-    "obrigatorio": ["EMAIL"],
+    "campos": [
+      "FNAME",
+      "LNAME",
+      "EMAIL",
+      "PHONE"
+    ],
+    "ids_campos": [
+      "mce-FNAME",
+      "mce-LNAME",
+      "mce-EMAIL",
+      "mce-PHONE"
+    ],
+    "obrigatorio": [
+      "EMAIL"
+    ],
     "honeypot": "b_cefea12796e7a75ec436066b2_c2e28da9df",
-    "botao": { "name": "subscribe", "id": "mc-embedded-subscribe" }
+    "botao": {
+      "name": "subscribe",
+      "id": "mc-embedded-subscribe"
+    }
   },
   "links_redes": {
     "objeto": "LINKS",
     "arquivo_novo": "js/config.js",
-    "chaves": { "whatsapp": "#", "instagram": "#", "linkedin": "#" }
+    "chaves": {
+      "whatsapp": "#",
+      "instagram": "#",
+      "linkedin": "#"
+    }
   },
   "seo": {
     "lang": "pt-BR",
@@ -86,10 +105,22 @@
     "manifesto": "Sou Caíque Alonso, desenvolvedor. Transformo ideias em interfaces vivas, com foco em clareza, velocidade e conversão.",
     "sobre": "Desenvolvedor focado em inovação visual. Minha missão é ir além do código básico: busco a intersecção perfeita entre conversão e design, para que o site do seu negócio seja tão bom quanto o que você entrega.",
     "pilares": [
-      { "titulo": "Experiências imersivas", "descricao": "Páginas com movimento e ritmo, pensadas para prender a atenção." },
-      { "titulo": "Alta performance", "descricao": "Carregamento rápido em qualquer celular, sem peso desnecessário." },
-      { "titulo": "Design de conversão", "descricao": "Cada seção leva o visitante a pedir orçamento ou falar com você." },
-      { "titulo": "Tecnologia web", "descricao": "Código limpo, responsivo e fácil de manter." }
+      {
+        "titulo": "Experiências imersivas",
+        "descricao": "Páginas com movimento e ritmo, pensadas para prender a atenção."
+      },
+      {
+        "titulo": "Alta performance",
+        "descricao": "Carregamento rápido em qualquer celular, sem peso desnecessário."
+      },
+      {
+        "titulo": "Design de conversão",
+        "descricao": "Cada seção leva o visitante a pedir orçamento ou falar com você."
+      },
+      {
+        "titulo": "Tecnologia web",
+        "descricao": "Código limpo, responsivo e fácil de manter."
+      }
     ],
     "formulario_titulo": "Pedir orçamento",
     "formulario_texto": "Preencha os dados abaixo e entrarei em contato para tirarmos sua ideia do papel.",
@@ -107,5 +138,11 @@
     "showreel": "fora até o Caíque mandar o vídeo",
     "indicacao": "fora até o Caíque definir as regras",
     "resposta_em_24h": "só aparece se o Caíque confirmar"
+  },
+  "foto_hero": {
+    "arquivo": "assets/caique-hero.webp",
+    "origem": "foto enviada pelo Caíque na conversa em 04/12/2026 (print do Instagram, 700x710); fundo vermelho removido com rembg/BiRefNet-portrait e franja vermelha neutralizada",
+    "alt": "Retrato de Caíque Alonso",
+    "uso": "hero (WebGL e <img> de LCP)"
   }
 }

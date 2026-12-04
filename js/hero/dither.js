@@ -128,7 +128,7 @@ const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0),
 /* ---------- Geração dos pontos ---------- */
 /**
  * @param img        imagem carregada (com CORS)
- * @param opcoes     { colunas, metodo: 'bayer'|'blue', gama, baixo, alto, erosao, limiarAlfa }
+ * @param opcoes     { colunas, metodo: 'bayer'|'blue', gama, baixo, alto, erosao, limiarAlfa, niveis }
  * @returns { home, lum, rand, count, colunas, linhas }
  */
 export function gerarPontos(img, opcoes = {}) {
@@ -139,7 +139,8 @@ export function gerarPontos(img, opcoes = {}) {
         baixo = 0.08,
         alto = 0.92,
         erosao = 1,
-        limiarAlfa = 0.5
+        limiarAlfa = 0.5,
+        niveis = [0.02, 0.98]
     } = opcoes;
     const linhas = Math.round(colunas * img.naturalHeight / img.naturalWidth);
     const c = document.createElement('canvas');
@@ -166,14 +167,28 @@ export function gerarPontos(img, opcoes = {}) {
         alfa = out;
     }
 
+    // luminância perceptual (sRGB) com níveis automáticos dentro do recorte:
+    // assim uma foto escura de pele vira "mármore" com a mesma densidade de pontos
+    // da estátua do askane. (A luminância linear do prompt deixava o rosto quase vazio.)
+    const n = colunas * linhas;
+    const luma = new Float32Array(n);
+    const hist = new Uint32Array(256);
+    let dentro = 0;
+    for (let i = 0; i < n; i++) {
+        const v = 0.2126 * px[i * 4] + 0.7152 * px[i * 4 + 1] + 0.0722 * px[i * 4 + 2];
+        luma[i] = v / 255;
+        if (alfa[i] >= limiarAlfa) { hist[v | 0]++; dentro++; }
+    }
+    const percentil = (q) => { let acc = 0; for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc >= dentro * q) return i / 255; } return 1; };
+    const lo = percentil(niveis[0]), hi = Math.max(percentil(niveis[1]), lo + 0.05);
+
     const bn = metodo === 'blue' ? blueNoise() : null;
     const home = [], lum = [], rand = [];
     for (let y = 0; y < linhas; y++) {
         for (let x = 0; x < colunas; x++) {
             const i = y * colunas + x;
             if (alfa[i] < limiarAlfa) continue;
-            const r = LIN[px[i * 4]], g = LIN[px[i * 4 + 1]], b = LIN[px[i * 4 + 2]];
-            let L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            let L = Math.min(Math.max((luma[i] - lo) / (hi - lo), 0), 1);
             L = smooth(baixo, alto, Math.pow(L, gama));
             const limiar = bn ? bn.m[(y % bn.N) * bn.N + (x % bn.N)] : BAYER8[(y & 7) * 8 + (x & 7)];
             if (L <= limiar) continue;
@@ -234,9 +249,18 @@ export function texturaDaLente(img, { colorida = false, altura = 1280 } = {}) {
     const dados = ctx.getImageData(0, 0, w, h);
     const d = dados.data;
     const g = new Float32Array(w * h);
+    const hist = new Uint32Array(256);
+    let dentro = 0;
     for (let i = 0; i < w * h; i++) {
         const l = 0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2];
-        g[i] = smooth(0.06, 0.94, Math.pow(l / 255, 0.9));
+        g[i] = l / 255;
+        if (d[i * 4 + 3] > 127) { hist[l | 0]++; dentro++; }
+    }
+    const pc = (q) => { let acc = 0; for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc >= dentro * q) return i / 255; } return 1; };
+    const lo = pc(0.01), hi = Math.max(pc(0.99), lo + 0.05);
+    for (let i = 0; i < w * h; i++) {
+        const v = Math.min(Math.max((g[i] - lo) / (hi - lo), 0), 1);
+        g[i] = smooth(0.04, 0.96, Math.pow(v, 0.85));
     }
     const s = 0.6; // força da nitidez
     for (let y = 0; y < h; y++) {
