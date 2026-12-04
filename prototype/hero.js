@@ -95,6 +95,7 @@ if (cena && q.get('gui') !== '0') {
     len.add(p, 'intensidadeGrade', 0, 1, 0.05).name('intensidade da grade');
     len.add(p, 'halo', 0, 2, 0.05).name('halo rosa');
     len.add(p, 'bojo', 0, 20, 0.5).name('bojo (px)');
+    len.add(p, 'esticar').name('esticar ao mover');
     len.add(p, 'lenteColorida').name('lente colorida').onChange((v) => cena.usarLenteColorida(v));
 
     const cen = gui.addFolder('Cena');

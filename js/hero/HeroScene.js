@@ -24,13 +24,14 @@ export const PADRAO = {
     erosao: 1,
     raioLente: null,       // null => automático
     ampliacao: null,       // null => 1,5 / 1,7
-    barril: 0.5,
-    aberracao: 0.018,
+    barril: 0,             // 0 = sem distorção: o rosto aparece fiel à foto (pedido do Caíque)
+    aberracao: 0.006,      // só uma franja fina na borda, sem deslocar o rosto
     iridescencia: 0.5,
     espessuraGrade: 1,
     intensidadeGrade: 0.6,
     halo: 0.55,
-    bojo: 6,
+    bojo: 0,               // pontos ao redor não são empurrados
+    esticar: false,        // squash da lente na direção do movimento (desligado)
     aditivo: false,
     lenteColorida: false,
     parallax: 0.35         // quanto a foto sobe com o scroll do hero
@@ -366,7 +367,7 @@ export class HeroScene {
         const r = this.rectAtual;
 
         this.lente.update(dt);
-        const [sx, sy, ss] = this.lente.squash;
+        const [sx, sy, ss] = p.esticar ? this.lente.squash : [1, 0, 1];
         const R = this.raio() * e.escalaLente;
         const prog = Math.max(e.progresso, e.entrada);
         const alfaLente = e.alfaLente * (e.escalaLente > 0.01 ? 1 : 0);

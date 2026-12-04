@@ -260,9 +260,9 @@ export function texturaDaLente(img, { colorida = false, altura = 1280 } = {}) {
     const lo = pc(0.01), hi = Math.max(pc(0.99), lo + 0.05);
     for (let i = 0; i < w * h; i++) {
         const v = Math.min(Math.max((g[i] - lo) / (hi - lo), 0), 1);
-        g[i] = smooth(0.04, 0.96, Math.pow(v, 0.85));
+        g[i] = v; // só níveis: tons fiéis à foto, sem curva de contraste extra
     }
-    const s = 0.6; // força da nitidez
+    const s = 0.2; // nitidez leve, para não 'esculpir' a pele
     for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
             const i = y * w + x;
