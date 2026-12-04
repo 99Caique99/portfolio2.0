@@ -1,0 +1,89 @@
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); color-scheme: dark; }
+body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--text);
+    background: transparent;
+    -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+h1, h2, h3, p { margin: 0; }
+
+.sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.pular {
+    position: fixed; left: 12px; top: 12px; z-index: 100;
+    padding: 10px 16px; border-radius: var(--r-sm);
+    background: var(--text); color: var(--bg); font-weight: 600;
+    transform: translateY(-200%);
+}
+.pular:focus { transform: none; }
+
+:focus-visible {
+    outline: 2px solid var(--pink);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+/* Destaque: serifa itálica com gradiente laranja -> rosa (DNA visual) */
+.destaque {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-right: .06em;
+}
+
+/* Canvas WebGL fixa atrás do site */
+.palco {
+    position: fixed; inset: 0; z-index: -1;
+    width: 100%; height: 100%;
+    display: block;
+    pointer-events: none;
+}
+
+/* Botões */
+.botao {
+    --altura: 48px;
+    display: inline-flex; align-items: stretch;
+    height: var(--altura);
+    border-radius: var(--r-sm);
+    font-weight: 600; font-size: .95rem; letter-spacing: -.005em;
+    overflow: hidden;
+    transition: background-position .6s var(--ease);
+}
+.botao__texto { display: flex; align-items: center; padding: 0 18px; }
+.botao__seta {
+    display: grid; place-items: center;
+    width: var(--altura);
+    border-left: 1px solid rgba(255, 255, 255, .25);
+}
+.botao__seta svg { width: 16px; height: 16px; transition: transform .5s var(--ease); }
+.botao:hover .botao__seta svg, .botao:focus-visible .botao__seta svg { transform: translate(3px, -3px); }
+
+.botao--primario {
+    background: linear-gradient(90deg, var(--orange), var(--pink), var(--orange));
+    background-size: 200% 100%;
+    background-position: 0 0;
+    color: #fff;
+}
+.botao--primario:hover, .botao--primario:focus-visible { background-position: 100% 0; }
+
+.botao--secundario { background: #fff; color: #0B0A0C; }
+.botao--secundario .botao__seta { border-left-color: rgba(0, 0, 0, .14); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}

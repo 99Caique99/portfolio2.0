@@ -1,0 +1,111 @@
+{
+  "fonte": "index.html e script.js na main, commit b92218b (direção editorial v4)",
+  "gerado_em": "2026-12-04",
+  "foto": {
+    "src": "https://i.ibb.co/qLGzsQvd/eusembgnew.png",
+    "alt": "Retrato de Caíque Alonso",
+    "copia_local": "assets/eu.png",
+    "observacao": "PNG recortado com canal alfa. É a única foto pessoal do site novo (hero e Sobre). A cópia local é para o WebGL caso o i.ibb.co não mande CORS; a <img> do DOM continua com a URL original."
+  },
+  "imagens_removidas": [
+    "https://i.ibb.co/JFSkS3Nt/a2-JPG.png",
+    "https://i.ibb.co/sp9fRc06/fototech.png",
+    "https://images.pexels.com/photos/6424587/pexels-photo-6424587.jpeg"
+  ],
+  "projetos": [
+    {
+      "numero": "01",
+      "nome": "Espaço MotivaAção",
+      "tipo": "Psicopedagogia",
+      "ano": "2026",
+      "link": "https://espacomotivaacao.netlify.app/",
+      "imagem": "https://i.ibb.co/HT0hfPRK/Captura-de-tela-2026-03-28-212042.png",
+      "alt": "Página inicial do site Espaço MotivaAção",
+      "descricao": "Plataforma imersiva de Psicopedagogia. Foco em clareza, confiança e captação de leads."
+    },
+    {
+      "numero": "02",
+      "nome": "Mede Marcenaria",
+      "tipo": "Marcenaria",
+      "ano": "2026",
+      "link": "https://medemarcenaria.netlify.app/",
+      "imagem": "https://i.ibb.co/mV9h6fqc/Captura-de-tela-2026-03-28-210550.png",
+      "alt": "Página inicial do site Mede Marcenaria",
+      "descricao": "Sofisticação em madeira traduzida para pixels. Design focado em produto."
+    },
+    {
+      "numero": "03",
+      "nome": "Emily Lopes Fotografia",
+      "tipo": "Fotografia",
+      "ano": "2026",
+      "link": "https://emilylopesportfoliofotografia.netlify.app/",
+      "imagem": "https://i.ibb.co/B5HNGsWr/Captura-de-tela-2026-03-28-211221.png",
+      "alt": "Página inicial do site Emily Lopes Fotografia",
+      "descricao": "Uma ode digital à precisão fotográfica. Layout desenhado como um visor óptico de alta resolução."
+    }
+  ],
+  "links_projetos": {
+    "target": "_blank",
+    "rel": "noopener"
+  },
+  "formulario": {
+    "id": "mc-embedded-subscribe-form",
+    "name": "mc-embedded-subscribe-form",
+    "action": "https://app.us18.list-manage.com/subscribe/post?u=cefea12796e7a75ec436066b2&id=c2e28da9df&f_id=00eeabe6f0",
+    "method": "post",
+    "target": "_blank",
+    "campos": ["FNAME", "LNAME", "EMAIL", "PHONE"],
+    "ids_campos": ["mce-FNAME", "mce-LNAME", "mce-EMAIL", "mce-PHONE"],
+    "obrigatorio": ["EMAIL"],
+    "honeypot": "b_cefea12796e7a75ec436066b2_c2e28da9df",
+    "botao": { "name": "subscribe", "id": "mc-embedded-subscribe" }
+  },
+  "links_redes": {
+    "objeto": "LINKS",
+    "arquivo_novo": "js/config.js",
+    "chaves": { "whatsapp": "#", "instagram": "#", "linkedin": "#" }
+  },
+  "seo": {
+    "lang": "pt-BR",
+    "title": "Caíque Alonso | Landing Pages",
+    "description": "Landing pages e sites de alta performance para pequenos negócios. Projetos para psicopedagogia, marcenaria e fotografia.",
+    "og:type": "website",
+    "og:url": "https://portfoliocaiquealonsolp.netlify.app/",
+    "og:locale": "pt_BR",
+    "og:title": "Caíque Alonso | Landing Pages",
+    "og:description": "Landing pages e sites de alta performance para pequenos negócios.",
+    "og:image": "https://i.ibb.co/qLGzsQvd/eusembgnew.png",
+    "twitter:card": "summary_large_image",
+    "theme-color_novo": "#0B0A0C"
+  },
+  "textos": {
+    "nome": "Caíque Alonso",
+    "papel": "Desenvolvedor web",
+    "status": "Disponível para novos projetos",
+    "titulo_hero_atual": "Landing pages e sites de alta performance para pequenos negócios que querem vender mais.",
+    "manifesto": "Sou Caíque Alonso, desenvolvedor. Transformo ideias em interfaces vivas, com foco em clareza, velocidade e conversão.",
+    "sobre": "Desenvolvedor focado em inovação visual. Minha missão é ir além do código básico: busco a intersecção perfeita entre conversão e design, para que o site do seu negócio seja tão bom quanto o que você entrega.",
+    "pilares": [
+      { "titulo": "Experiências imersivas", "descricao": "Páginas com movimento e ritmo, pensadas para prender a atenção." },
+      { "titulo": "Alta performance", "descricao": "Carregamento rápido em qualquer celular, sem peso desnecessário." },
+      { "titulo": "Design de conversão", "descricao": "Cada seção leva o visitante a pedir orçamento ou falar com você." },
+      { "titulo": "Tecnologia web", "descricao": "Código limpo, responsivo e fácil de manter." }
+    ],
+    "formulario_titulo": "Pedir orçamento",
+    "formulario_texto": "Preencha os dados abaixo e entrarei em contato para tirarmos sua ideia do papel.",
+    "contato_titulo_atual": "Vamos tirar sua ideia do papel?",
+    "rodape": "© 2026 Caíque Alonso",
+    "relogio": "Brasil HH:MM (America/Sao_Paulo)"
+  },
+  "dados_que_nao_existem": {
+    "observacao": "Nada disso está no repositório. Não inventar: cada item fica vazio em js/config.js até o Caíque fornecer.",
+    "logos_de_clientes": "trocar pela faixa com os nomes dos 3 projetos",
+    "depoimentos": "DEPOIMENTOS = [] (seção não renderiza)",
+    "precos_e_prazos": "SERVICOS[].aPartirDe = null, prazo = null (vira 'Sob consulta')",
+    "scores_lighthouse": "SCORES = null até medir o site novo",
+    "equipe": "uma pessoa só, vira a seção Sobre",
+    "showreel": "fora até o Caíque mandar o vídeo",
+    "indicacao": "fora até o Caíque definir as regras",
+    "resposta_em_24h": "só aparece se o Caíque confirmar"
+  }
+}

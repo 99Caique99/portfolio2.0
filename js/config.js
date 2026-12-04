@@ -1,0 +1,53 @@
+/* ==========================================================================
+   Configuração editável do site. Tudo que depende do Caíque mora aqui.
+   Regra: nada de número inventado. Se não sabe, deixe null ou vazio.
+   ========================================================================== */
+
+/* Links das redes sociais: troque '#' pelos endereços reais. */
+export const LINKS = {
+    whatsapp: '#',
+    instagram: '#',
+    linkedin: '#'
+};
+
+/* Serviços. A CONFIRMAR: o Caíque preenche preço (aPartirDe) e prazo.
+   aPartirDe: null => "Sob consulta". prazo: null => não aparece. */
+export const SERVICOS = [
+    { id: 'landing', numero: '01', categoria: 'Lançar', titulo: 'Landing page', descricao: 'A CONFIRMAR', aPartirDe: null, prazo: null },
+    { id: 'institucional', numero: '02', categoria: 'Construir', titulo: 'Site institucional', descricao: 'A CONFIRMAR', aPartirDe: null, prazo: null },
+    { id: 'portfolio', numero: '03', categoria: 'Mostrar', titulo: 'Portfólio', descricao: 'A CONFIRMAR', aPartirDe: null, prazo: null }
+];
+
+/* Depoimentos reais apenas. Vazio => a seção não aparece. */
+export const DEPOIMENTOS = [];
+
+/* Scores do Lighthouse mobile, só depois de medir o site novo de verdade.
+   Formato: { data: 'DD/MM/AAAA', performance, acessibilidade, boasPraticas, seo } */
+export const SCORES = null;
+
+/* Hero ------------------------------------------------------------------ */
+export const HERO = {
+    // Foto oficial (DOM, SEO). O WebGL tenta esta URL com CORS primeiro.
+    foto: 'https://i.ibb.co/qLGzsQvd/eusembgnew.png',
+    // Cópia local para o WebGL, caso o i.ibb.co não mande CORS.
+    fotoLocal: new URL('../assets/eu.png', import.meta.url).href,
+    // Imagem provisória enquanto a cópia local não existe (só para testes).
+    fotoProvisoria: new URL('../assets/placeholder-busto.png', import.meta.url).href,
+    // Lente revelando a foto colorida (true) ou em P&B tipo mármore (false).
+    lenteColorida: false,
+    // Pontos do rosto para o passeio da lente, em proporção da foto (0..1).
+    // Ajustar à mão quando a foto real entrar (o protótipo tem ?grade para isso).
+    rosto: [
+        { nome: 'olho esquerdo', u: 0.405, v: 0.262 },
+        { nome: 'olho direito', u: 0.575, v: 0.262 },
+        { nome: 'nariz', u: 0.49, v: 0.345 },
+        { nome: 'boca', u: 0.49, v: 0.405 },
+        { nome: 'testa', u: 0.49, v: 0.175 }
+    ],
+    // Enquadramento da foto, em frações da viewport (x, y e largura).
+    // A altura sai da proporção da imagem.
+    quadro: {
+        celular: { x: -0.29, y: -0.04, w: 1.6 },
+        desktop: { x: 0.43, y: -0.12, w: 0.62 }
+    }
+};

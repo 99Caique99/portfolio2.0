@@ -1,0 +1,82 @@
+/* ---------- Nav ---------- */
+.nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: calc(14px + env(safe-area-inset-top)) var(--pad) 14px;
+    transition: background-color .4s var(--ease), backdrop-filter .4s var(--ease);
+}
+.nav--solida { background: rgba(11, 10, 12, .6); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.nav__logo { font-weight: 700; font-size: 1.35rem; letter-spacing: -.03em; }
+.nav__logo span { color: var(--orange); }
+.nav__links { display: none; gap: 32px; list-style: none; margin: 0; padding: 0; font-size: .95rem; color: var(--muted); }
+.nav__links a { transition: color .3s; }
+.nav__links a:hover { color: var(--text); }
+.nav__acoes { display: flex; align-items: center; gap: 8px; }
+.nav .botao { --altura: 44px; font-size: .9rem; }
+.nav .botao__texto { padding: 0 14px; }
+.nav__menu {
+    height: 44px; padding: 0 14px; border-radius: var(--r-sm);
+    background: var(--surface-2); border: 1px solid var(--line); cursor: pointer;
+}
+@media (min-width: 1024px) {
+    .nav__links { display: flex; }
+    .nav__menu { display: none; }
+}
+@media (max-width: 420px) {
+    .nav .botao__seta { display: none; }
+}
+
+/* ---------- Hero ---------- */
+.hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 var(--pad) calc(40px + env(safe-area-inset-bottom));
+    isolation: isolate;
+}
+/* gradiente escuro subindo atrás do texto (celular) */
+.hero::before {
+    content: ''; position: absolute; inset: auto 0 0 0; height: 62%; z-index: -1;
+    background: linear-gradient(to top, var(--bg) 35%, rgba(11, 10, 12, .85) 60%, rgba(11, 10, 12, 0));
+    pointer-events: none;
+}
+.hero__foto {
+    position: absolute; z-index: -2;
+    left: var(--fx); top: var(--fy); width: var(--fw);
+    opacity: .25; filter: grayscale(1);
+    transition: opacity .3s linear;
+    pointer-events: none;
+}
+.hero__foto.is-oculta { opacity: 0; }
+.hero__conteudo { position: relative; max-width: 640px; }
+.hero__eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--orange); margin-bottom: 18px;
+}
+.hero__eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 12px var(--orange); }
+.hero__titulo {
+    position: relative;
+    font-size: var(--h1); font-weight: 600; line-height: .95; letter-spacing: -.045em;
+}
+.hero__titulo .linha { display: block; }
+.hero__titulo .destaque { letter-spacing: -.02em; line-height: 1.05; font-size: 1.06em; }
+.hero__texto { margin-top: 22px; max-width: 34ch; color: var(--muted); font-size: clamp(1rem, .9rem + .4vw, 1.15rem); }
+.hero__acoes { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* fantasmas do glitch RGB */
+.glitch { position: relative; }
+.glitch__fantasma {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    mix-blend-mode: screen;
+}
+.glitch__fantasma, .glitch__fantasma .destaque { -webkit-text-fill-color: currentColor; background: none; }
+.glitch__fantasma--r { color: #ff2a3c; }
+.glitch__fantasma--c { color: #19e6ff; }
+
+@media (min-width: 768px) {
+    .hero { justify-content: center; padding-top: 96px; }
+    .hero::before { display: none; }
+    .hero__conteudo { max-width: min(54vw, 760px); }
+    .hero__titulo .destaque { white-space: nowrap; }
+}
