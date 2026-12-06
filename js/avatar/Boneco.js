@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 
 const CORES = {
-    pele: 0xEDBF9F,
+    pele: 0xE9BC9C,
     peleSombra: 0xC98F70,
     cabelo: 0x3F2A1C,
     cabeloClaro: 0x7A5636,
@@ -16,7 +16,7 @@ const CORES = {
     olho: 0x1E1714,
     camisa: 0x17161A,
     camisaDetalhe: 0x2A282E,
-    calca: 0x2B3142,
+    calca: 0x232B3F,
     tenis: 0xEDEAE4,
     sola: 0x2A2A2A
 };
@@ -101,7 +101,7 @@ export class Boneco {
             [0.08, 0.585], [0.0, 0.59]
         ].map(([r, y]) => new THREE.Vector2(r, y));
         const peito = new THREE.Mesh(new THREE.LatheGeometry(perfil, 32), m.camisa);
-        peito.scale.set(1.08, 1, 0.66);
+        peito.scale.set(1.0, 1, 0.62);
         this.tronco.add(peito);
 
         // Faixa do cinto
@@ -129,21 +129,35 @@ export class Boneco {
         v.scale.z = 0.35;
         v.position.set(0, 0.53, 0.088);
         this.tronco.add(v);
+        const gola = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.066, 0.082, 0.065, 32, 1, true, Math.PI * 0.62, Math.PI * 1.76),
+            new THREE.MeshStandardMaterial({ color: CORES.camisaDetalhe, roughness: 0.7, side: THREE.DoubleSide })
+        );
+        gola.position.set(0, 0.585, -0.006);
+        gola.scale.z = 0.8;
+        this.tronco.add(gola);
+        this.materiais.push(gola.material);
         for (const lado of [-1, 1]) {
-            const aba = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.1, 0.012), m.camisaDetalhe);
-            aba.position.set(lado * 0.05, 0.545, 0.082);
-            aba.rotation.set(-0.45, lado * -0.35, lado * 0.55);
-            this.tronco.add(aba);
+            // pontas da gola dobradas sobre o peito
+            const ponta = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.075, 3), m.camisaDetalhe);
+            ponta.scale.z = 0.25;
+            ponta.position.set(lado * 0.04, 0.54, 0.088);
+            ponta.rotation.set(-0.35, 0, lado * -0.5 + Math.PI);
+            this.tronco.add(ponta);
         }
 
         // Pescoço e cabeça ----------------------------------------------
-        const pescoco = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.06, 0.13, 16), m.pele);
-        pescoco.position.y = 0.62;
+        const pescoco = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.12, 20), m.pele);
+        pescoco.position.y = 0.615;
         this.tronco.add(pescoco);
+        const pomo = new THREE.Mesh(new THREE.SphereGeometry(0.011, 12, 10), m.pele);
+        pomo.scale.set(1, 1.5, 0.6);
+        pomo.position.set(0, 0.605, 0.05);
+        this.tronco.add(pomo);
 
         this.cabeca = new THREE.Group();
-        this.cabeca.position.y = 0.67;
-        this.cabeca.scale.setScalar(1.14);
+        this.cabeca.position.y = 0.655;
+        this.cabeca.scale.setScalar(1.06);
         this.tronco.add(this.cabeca);
         this.#montarCabeca(m);
 
@@ -153,24 +167,28 @@ export class Boneco {
         this.cotoveloE = new THREE.Group();
         this.cotoveloD = new THREE.Group();
         for (const [ombro, cotovelo, lado] of [[this.ombroE, this.cotoveloE, 1], [this.ombroD, this.cotoveloD, -1]]) {
-            ombro.position.set(lado * 0.2, 0.49, 0);
+            ombro.position.set(lado * 0.188, 0.49, 0);
             this.tronco.add(ombro);
             const braco = membro(0.062, 0.052, 0.27, m.camisa);
             ombro.add(braco);
             cotovelo.position.y = -0.27;
             ombro.add(cotovelo);
-            const antebraco = membro(0.052, 0.044, 0.21, m.camisa);
+            const antebraco = membro(0.052, 0.049, 0.09, m.camisa);
             cotovelo.add(antebraco);
-            // punho dobrado da manga
-            const punho = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.035, 16), m.camisaDetalhe);
-            punho.position.y = -0.2;
-            cotovelo.add(punho);
+            const pulso = membro(0.042, 0.035, 0.13, m.pele);
+            pulso.position.y = -0.09;
+            cotovelo.add(pulso);
+            // manga dobrada
+            const dobra = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.013, 10, 24), m.camisaDetalhe);
+            dobra.rotation.x = Math.PI / 2;
+            dobra.position.y = -0.095;
+            cotovelo.add(dobra);
             const mao = new THREE.Mesh(new THREE.SphereGeometry(0.048, 16, 12), m.pele);
             mao.scale.set(0.8, 1.15, 0.95);
-            mao.position.y = -0.27;
+            mao.position.y = -0.255;
             cotovelo.add(mao);
             const polegar = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.03, 4, 8), m.pele);
-            polegar.position.set(lado * -0.0, -0.255, 0.04);
+            polegar.position.set(0, -0.245, 0.036);
             polegar.rotation.x = 0.6;
             cotovelo.add(polegar);
         }
@@ -185,10 +203,10 @@ export class Boneco {
         for (const [coxa, joelho, pe, lado] of [[this.coxaE, this.joelhoE, this.peE, 1], [this.coxaD, this.joelhoD, this.peD, -1]]) {
             coxa.position.set(lado * 0.09, -0.02, 0);
             this.quadril.add(coxa);
-            coxa.add(membro(0.085, 0.068, 0.43, m.calca));
+            coxa.add(membro(0.078, 0.058, 0.43, m.calca));
             joelho.position.y = -0.43;
             coxa.add(joelho);
-            joelho.add(membro(0.068, 0.056, 0.4, m.calca));
+            joelho.add(membro(0.058, 0.05, 0.4, m.calca));
             pe.position.y = -0.42;
             joelho.add(pe);
             // tênis
@@ -212,158 +230,225 @@ export class Boneco {
         const c = this.cabeca;
         const R = 0.118;
 
-        // crânio + rosto
-        const cranio = new THREE.Mesh(new THREE.SphereGeometry(R, 40, 32), m.pele);
-        cranio.scale.set(0.9, 1.1, 1.0);
-        cranio.position.y = 0.11;
-        c.add(cranio);
-        // queixo/maxilar um pouco à frente
-        const maxilar = new THREE.Mesh(new THREE.SphereGeometry(0.085, 32, 24), m.pele);
-        maxilar.scale.set(1.0, 0.85, 1.0);
-        maxilar.position.set(0, 0.045, 0.03);
-        c.add(maxilar);
+        // Rosto esculpido: uma esfera deformada vértice a vértice (maxilar,
+        // queixo, maçãs, cavidade dos olhos, nariz e lábios saem da própria
+        // pele). Barba rala, lábios e sombras pintados por cor de vértice.
+        const S = new THREE.Vector3(0.094, 0.134, 0.11);
+        const CY = 0.11;
+        this.S = S;
+        const g = (v) => Math.exp(-v * v);
+        const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+        const hash = (x, y, z) => { const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return h - Math.floor(h); };
 
-        // barba curta: casca levemente maior cobrindo maxilar e queixo
-        const barba = new THREE.Mesh(
-            new THREE.SphereGeometry(0.089, 32, 24, Math.PI * 0.1, Math.PI * 0.8, Math.PI * 0.47, Math.PI * 0.45),
-            m.barba
-        );
-        barba.scale.set(1.0, 0.88, 1.0);
-        barba.position.set(0, 0.045, 0.032);
-        c.add(barba);
-        // costeletas
-        for (const lado of [-1, 1]) {
-            const cost = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.045, 4, 8), m.barba);
-            cost.position.set(lado * 0.093, 0.1, 0.0);
-            cost.rotation.z = lado * 0.12;
-            c.add(cost);
+        const esculpir = (x, y, z) => {
+            const frente = ss(0.35, 0.8, z);
+            // maxilar afinando até o queixo
+            if (y < 0) { const t = -y; x *= 1 - 0.3 * Math.pow(t, 1.6); }
+            // rosto inferior um pouco à frente, nuca mais cheia
+            if (z > 0) z += 0.1 * ss(0.0, -0.9, y) * z;
+            if (z < 0 && y > -0.3) z *= 1.1;
+            // queixo marcado e levemente quadrado
+            const qx = g(x / 0.28) * g((y + 0.86) / 0.16) * ss(0.2, 0.7, z);
+            z += 0.07 * qx; y -= 0.025 * qx;
+            // ângulo da mandíbula
+            const j = g((y + 0.58) / 0.16) * g((z + 0.05) / 0.45) * ss(0.4, 0.75, Math.abs(x));
+            x += Math.sign(x) * 0.05 * j;
+            // maçãs do rosto
+            const mc = g((y + 0.02) / 0.16) * g((Math.abs(x) - 0.52) / 0.16) * ss(0.2, 0.6, z);
+            x += Math.sign(x) * 0.03 * mc; z += 0.03 * mc;
+            // cavidade dos olhos e arco da sobrancelha
+            const ol = g((Math.abs(x) - 0.36) / 0.13) * g((y - 0.1) / 0.1) * frente;
+            z -= 0.075 * ol;
+            const ar = g((y - 0.27) / 0.07) * g((Math.abs(x) - 0.3) / 0.28) * frente;
+            z += 0.035 * ar;
+            // nariz: dorso fino que cresce até a ponta
+            const ao = ss(0.14, -0.22, y);
+            const corte = y > -0.29 ? 1 : g((y + 0.29) / 0.035);
+            const ponta = g((y + 0.22) / 0.075);
+            const larg = 0.085 + 0.05 * ponta - 0.01 * ao;
+            const nz = ((0.015 + 0.15 * ao) * corte + 0.035 * ponta) * g(x / larg) * ss(0.55, 0.85, z);
+            z += nz;
+            // asas do nariz
+            z += 0.035 * g((Math.abs(x) - 0.105) / 0.045) * g((y + 0.26) / 0.05) * ss(0.55, 0.85, z);
+            // lábios e a linha da boca
+            const lx = g(x / 0.19);
+            z += lx * (0.028 * g((y + 0.42) / 0.04) + 0.036 * g((y + 0.53) / 0.05)) * ss(0.5, 0.8, z);
+            z -= 0.014 * g(x / 0.17) * g((y + 0.47 - 0.05 * Math.max(0, x)) / 0.016) * ss(0.5, 0.8, z);
+            // têmporas um pouco para dentro
+            x -= Math.sign(x) * 0.03 * g((y - 0.25) / 0.2) * ss(0.6, 0.9, Math.abs(x)) * ss(-0.2, 0.3, z);
+            return [x, y, z];
+        };
+        this.esculpir = esculpir;
+
+        const geoRosto = new THREE.SphereGeometry(1, 160, 120);
+        const pos = geoRosto.attributes.position;
+        const cores = new Float32Array(pos.count * 3);
+        const pele = new THREE.Color(CORES.pele);
+        const barba = new THREE.Color(0x6E4E35);
+        const labio = new THREE.Color(0xC67A6C);
+        const sombra = new THREE.Color(0xC9927A);
+        const cor = new THREE.Color();
+        for (let i = 0; i < pos.count; i++) {
+            const x0 = pos.getX(i), y0 = pos.getY(i), z0 = pos.getZ(i);
+            const [x, y, z] = esculpir(x0, y0, z0);
+            pos.setXYZ(i, x * S.x, CY + y * S.y, z * S.z);
+            const ax = Math.abs(x0);
+            // máscara da barba: rosto inferior + linha do maxilar até a orelha
+            let bm = ss(-0.22, -0.48, y0) * ss(-0.35, 0.2, z0);
+            bm = Math.max(bm, ss(0.5, 0.72, ax) * ss(-0.15, -0.45, y0) * ss(-0.45, -0.05, z0) * 0.6);
+            bm *= 1 - ss(0.25, 0.05, -y0 - 0.0) * 0;           // nada acima das maçãs
+            bm *= 1 - 0.7 * g((ax - 0.36) / 0.16) * g((y0 + 0.24) / 0.12); // bochecha mais rala
+            const bigode = g(x0 / 0.21) * g((y0 + 0.355) / 0.04) * ss(0.5, 0.8, z0);
+            const cavanhaque = g(x0 / 0.2) * g((y0 + 0.7) / 0.14) * ss(0.4, 0.8, z0);
+            bm = Math.max(bm, bigode * 0.95, cavanhaque);
+            const boca = g(x0 / 0.17) * g((y0 + 0.475) / 0.075) * ss(0.5, 0.8, z0);
+            bm *= 1 - boca;
+            const grao = 0.45 + 0.55 * hash(x0 * 40, y0 * 40, z0 * 40);
+            cor.copy(pele);
+            // sombra suave na cavidade dos olhos e sob o nariz
+            const so = g((ax - 0.36) / 0.16) * g((y0 - 0.1) / 0.12) * ss(0.4, 0.8, z0);
+            cor.lerp(sombra, so * 0.35);
+            const rosado = g((ax - 0.42) / 0.16) * g((y0 + 0.05) / 0.14) * ss(0.3, 0.7, z0) + 0.8 * g(x0 / 0.1) * g((y0 + 0.18) / 0.1) * ss(0.7, 0.9, z0);
+            cor.lerp(new THREE.Color(0xD9897A), Math.min(1, rosado) * 0.28);
+            const zonaSarda = g((ax - 0.3) / 0.22) * g((y0 + 0.02) / 0.14) * ss(0.4, 0.8, z0);
+            if (hash(x0 * 97, y0 * 97, z0 * 97) > 0.9) cor.lerp(new THREE.Color(0xB9775A), zonaSarda * 0.55);
+            cor.lerp(barba, Math.min(1, bm * grao) * 0.78);
+            const lab = g(x0 / 0.16) * (g((y0 + 0.43) / 0.03) * 0.7 + g((y0 + 0.53) / 0.04)) * ss(0.55, 0.85, z0);
+            cor.lerp(labio, Math.min(1, lab * 1.3) * 0.85);
+            cores.set([cor.r, cor.g, cor.b], i * 3);
         }
-        // bigode
-        const bigode = new THREE.Mesh(new THREE.CapsuleGeometry(0.008, 0.05, 4, 8), m.barba);
-        bigode.rotation.z = Math.PI / 2;
-        bigode.position.set(0, 0.078, 0.114);
-        c.add(bigode);
-        // boca: sorriso de canto
-        const boca = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.0045, 8, 20, Math.PI * 0.8), m.boca);
-        boca.rotation.z = Math.PI + Math.PI * 0.1;
-        boca.position.set(0, 0.07, 0.111);
-        boca.scale.set(1, 0.55, 1);
-        c.add(boca);
+        geoRosto.setAttribute('color', new THREE.BufferAttribute(cores, 3));
+        geoRosto.computeVertexNormals();
+        const matRosto = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 });
+        this.materiais.push(matRosto);
+        c.add(new THREE.Mesh(geoRosto, matRosto));
 
-        // nariz
-        const nariz = new THREE.Mesh(new THREE.SphereGeometry(0.02, 16, 12), m.pele);
-        nariz.scale.set(0.85, 1.5, 1.1);
-        nariz.rotation.x = 0.5;
-        nariz.position.set(0, 0.1, 0.126);
-        c.add(nariz);
+        // ponto na superfície do rosto (coordenadas unitárias -> mundo)
+        const sup = (ux, uy, uz) => {
+            const v = new THREE.Vector3(ux, uy, uz).normalize();
+            const [x, y, z] = esculpir(v.x, v.y, v.z);
+            return new THREE.Vector3(x * S.x, CY + y * S.y, z * S.z);
+        };
 
-        // olhos azuis: esclera, íris, pupila, brilho e pálpebra
+        // olhos azuis nas cavidades
         this.olhos = [];
-        const esclera = mat(0xF7F3EE, 0.3);
-        const iris = new THREE.MeshStandardMaterial({ color: 0x3F86C9, roughness: 0.25, emissive: 0x0C2C4E, emissiveIntensity: 0.6 });
-        const irisAro = mat(0x1F4E7A, 0.3);
+        const esclera = mat(0xF4EFEA, 0.3);
+        const iris = new THREE.MeshStandardMaterial({ color: 0x4A8FD0, roughness: 0.2, emissive: 0x10345A, emissiveIntensity: 0.5 });
+        const irisAro = mat(0x24527F, 0.3);
         this.materiais.push(esclera, iris, irisAro);
         for (const lado of [-1, 1]) {
-            const g = new THREE.Group();
-            g.position.set(lado * 0.042, 0.128, 0.098);
-            c.add(g);
-            const bola = new THREE.Mesh(new THREE.SphereGeometry(0.0175, 20, 16), esclera);
-            bola.scale.set(1.05, 0.9, 0.7);
-            g.add(bola);
-            const aro = new THREE.Mesh(new THREE.CircleGeometry(0.0108, 24), irisAro);
-            aro.position.z = 0.0124;
-            g.add(aro);
-            const ir = new THREE.Mesh(new THREE.CircleGeometry(0.0094, 24), iris);
-            ir.position.z = 0.0126;
-            g.add(ir);
-            const pupila = new THREE.Mesh(new THREE.CircleGeometry(0.0046, 20), m.olho);
-            pupila.position.z = 0.0128;
-            g.add(pupila);
-            const brilho = new THREE.Mesh(new THREE.CircleGeometry(0.0026, 12), m.brilho);
-            brilho.position.set(0.0035, 0.004, 0.013);
-            g.add(brilho);
-            // pálpebra superior (dá um olhar mais calmo)
-            const palpebra = new THREE.Mesh(new THREE.SphereGeometry(0.0188, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.3), m.pele);
-            palpebra.scale.set(1.08, 0.95, 0.76);
-            palpebra.rotation.x = -0.05;
-            g.add(palpebra);
-            this.olhos.push(g);
-            // sobrancelha marcada
-            const sob = new THREE.Mesh(new THREE.CapsuleGeometry(0.0075, 0.04, 4, 8), m.sobrancelha);
-            sob.rotation.z = Math.PI / 2 + lado * 0.14;
-            sob.position.set(lado * 0.045, 0.162, 0.104);
+            const p = sup(lado * 0.36, 0.1, 0.92);
+            const r = 0.0128;
+            const gO = new THREE.Group();
+            gO.position.set(p.x, p.y, p.z - r * 0.55);
+            c.add(gO);
+            gO.add(new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), esclera));
+            const aro = new THREE.Mesh(new THREE.CircleGeometry(r * 0.66, 28), irisAro);
+            aro.position.z = r * 0.985;
+            gO.add(aro);
+            const ir = new THREE.Mesh(new THREE.CircleGeometry(r * 0.59, 28), iris);
+            ir.position.z = r * 0.99;
+            gO.add(ir);
+            const pu = new THREE.Mesh(new THREE.CircleGeometry(r * 0.24, 20), m.olho);
+            pu.position.z = r * 0.995;
+            gO.add(pu);
+            const br = new THREE.Mesh(new THREE.CircleGeometry(r * 0.1, 10), m.brilho);
+            br.position.set(r * 0.18, r * 0.2, r * 1.0);
+            gO.add(br);
+            // pálpebras de pele (de cima e de baixo)
+            const sup1 = new THREE.Mesh(new THREE.SphereGeometry(r * 1.08, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.43), m.pele);
+            sup1.rotation.x = 0.12;
+            gO.add(sup1);
+            const cilio = new THREE.Mesh(new THREE.TorusGeometry(r * 1.02, r * 0.09, 6, 24, Math.PI * 0.9), m.sobrancelha);
+            cilio.rotation.set(0.5, 0, Math.PI * 0.05);
+            cilio.position.y = r * 0.12;
+            gO.add(cilio);
+            const inf = new THREE.Mesh(new THREE.SphereGeometry(r * 1.05, 24, 8, 0, Math.PI * 2, Math.PI * 0.7, Math.PI * 0.3), m.pele);
+            gO.add(inf);
+            this.olhos.push(gO);
+
+            // sobrancelha: tubo afinando que segue o arco
+            const alturas = [0.22, 0.245, 0.255, 0.25, 0.23];
+            const pts = [0.11, 0.22, 0.34, 0.46, 0.56].map((ux, k) => {
+                const q = sup(lado * ux, alturas[k], 0.85);
+                q.z += 0.0035;
+                return q;
+            });
+            const curva = new THREE.CatmullRomCurve3(pts);
+            const tubo = new THREE.TubeGeometry(curva, 20, 0.0062, 8, false);
+            const sob = new THREE.Mesh(tubo, m.sobrancelha);
             c.add(sob);
+
             // orelha
-            const orelha = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), m.pele);
-            orelha.scale.set(0.45, 1.1, 0.8);
-            orelha.position.set(lado * 0.106, 0.11, -0.005);
+            const orelha = new THREE.Mesh(new THREE.SphereGeometry(0.03, 18, 14), m.pele);
+            orelha.scale.set(0.3, 0.92, 0.6);
+            orelha.position.set(lado * 0.088, 0.1, -0.004);
+            orelha.rotation.y = lado * -0.25;
             c.add(orelha);
-            // bochecha rosada bem leve
-            const bochecha = new THREE.Mesh(new THREE.CircleGeometry(0.016, 16), new THREE.MeshBasicMaterial({ color: 0xE88C7A, transparent: true, opacity: 0.12, depthWrite: false }));
-            bochecha.position.set(lado * 0.062, 0.092, 0.098);
-            bochecha.rotation.y = lado * 0.55;
-            c.add(bochecha);
-            this.materiais.push(bochecha.material);
         }
 
-        // cabelo: calota + cachos (instanciados)
-        const calota = new THREE.Mesh(
-            new THREE.SphereGeometry(R * 1.045, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.5),
-            m.cabelo
-        );
-        calota.scale.set(0.93, 1.14, 1.04);
-        calota.position.set(0, 0.112, -0.008);
-        calota.rotation.x = -0.5; // mais cabelo atrás, testa livre
-        c.add(calota);
-        // nuca
-        const nuca = new THREE.Mesh(new THREE.SphereGeometry(0.1, 24, 16), m.cabelo);
-        nuca.scale.set(1.0, 0.95, 0.7);
-        nuca.position.set(0, 0.1, -0.055);
-        c.add(nuca);
-
-        const aleatorio = rng(385);
-        const qtd = 230;
-        const geo = new THREE.SphereGeometry(1, 10, 8);
-        const cachos = new THREE.InstancedMesh(geo, mat(0xffffff, 0.82), qtd);
-        const corA = new THREE.Color(CORES.cabelo);
-        const corB = new THREE.Color(CORES.cabeloClaro);
-        const d = new THREE.Object3D();
-        const fluxo = new THREE.Vector3(0, -0.35, -1).normalize(); // penteado para trás
-        const eixoZ = new THREE.Vector3(0, 0, 1);
-        let i = 0;
-        while (i < qtd) {
-            const th = aleatorio() * Math.PI * 2;
-            const y = aleatorio() * 1.15 - 0.2;
-            if (y > 1) continue;
-            const r = Math.sqrt(Math.max(0, 1 - y * y));
-            const n = new THREE.Vector3(Math.cos(th) * r, y, Math.sin(th) * r);
-            // rosto e testa livres; orelhas aparecendo
-            if (n.z > 0.25 && n.y < 0.66) continue;
-            if (n.z > -0.1 && n.y < 0.12) continue;
-            if (Math.abs(n.x) > 0.8 && n.y < 0.2 && n.z > -0.5) continue;
-            // volume: maior no topo e atrás, topete na frente
-            let vol = 1.02 + Math.max(0, n.y) * 0.16 + aleatorio() * 0.05;
-            if (n.z > 0.25 && n.y > 0.45) vol += 0.08;
-            d.position.set(n.x * R * 0.93 * vol, 0.118 + n.y * R * 1.12 * vol, -0.012 + n.z * R * 1.02 * vol);
-            // mecha alongada, deitada na direção do penteado
-            const t = fluxo.clone().sub(n.clone().multiplyScalar(fluxo.dot(n)));
-            if (t.lengthSq() < 1e-4) t.set(0, -1, 0);
-            t.normalize();
-            d.quaternion.setFromUnitVectors(eixoZ, t);
-            d.rotateZ(aleatorio() * Math.PI);
-            const tam = 0.018 + aleatorio() * 0.014;
-            d.scale.set(tam * 1.25, tam * 0.75, tam * (2.3 + aleatorio() * 1.2));
-            // pontas onduladas caindo na nuca
-            if (n.y < 0.1) d.scale.z *= 0.8;
-            d.updateMatrix();
-            cachos.setMatrixAt(i, d.matrix);
-            const mix = Math.min(1, Math.max(0, (n.y + 0.2) * 0.65 + (aleatorio() - 0.3) * 0.5));
-            cachos.setColorAt(i, corA.clone().lerp(corB, mix));
-            i++;
+        // ---------------------------------------------------------------
+        // Cabelo esculpido: casca acima da cabeça, só onde há cabelo
+        // (linha do cabelo com entradas, orelhas livres, nuca), com volume
+        // em cima e atrás, ondas correndo da testa para trás, pontas mel.
+        const hashC = (x, y, z) => { const h = Math.sin(x * 91.7 + y * 47.3 + z * 13.1) * 24634.6345; return h - Math.floor(h); };
+        const ssC = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+        const gC = (v) => Math.exp(-v * v);
+        // quanto de cabelo existe nessa direção (0..1)
+        const temCabelo = (x, y, z) => {
+            const ax = Math.abs(x);
+            // linha da frente: alta no meio, mais alta nas têmporas (entradas)
+            const linha = 0.5 + 0.1 * gC((ax - 0.36) / 0.13) - 0.04 * gC(x / 0.2);
+            let m = ssC(linha - 0.04, linha + 0.26, y) * ssC(-0.05, 0.25, z) + (1 - ssC(-0.05, 0.25, z));
+            // laterais: acima da orelha
+            const lado = ssC(0.55, 0.8, ax) * ssC(-0.45, 0.25, z);
+            m = Math.min(m, 1 - lado * (1 - ssC(0.12, 0.3, y)));
+            // nuca: desce até o pescoço atrás
+            const atras = ssC(0.15, -0.35, z);
+            const baixo = atras * ssC(-0.72, -0.5, y) + (1 - atras) * ssC(-0.05, 0.2, y);
+            return Math.min(m, baixo);
+        };
+        const geoC = new THREE.SphereGeometry(1, 150, 110);
+        const pc = geoC.attributes.position;
+        const coresC = new Float32Array(pc.count * 3);
+        const mascara = new Float32Array(pc.count);
+        const raiz = new THREE.Color(0x24160D);
+        const meio = new THREE.Color(0x452C1B);
+        const ponta = new THREE.Color(0x9C7449);
+        const cc = new THREE.Color();
+        for (let i = 0; i < pc.count; i++) {
+            const nx = pc.getX(i), ny = pc.getY(i), nz = pc.getZ(i);
+            const mk = temCabelo(nx, ny, nz);
+            mascara[i] = mk;
+            const [hx, hy, hz] = this.esculpir(nx, ny, nz);
+            // espessura: volume no topo e atrás, topete na frente, fino nas bordas
+            let esp = 0.04 + 0.32 * Math.pow(Math.max(0, ny), 1.3) + 0.12 * ssC(0.1, -0.6, nz) * ssC(-0.3, 0.4, ny);
+            esp += 0.16 * gC((ny - 0.6) / 0.2) * ssC(-0.1, 0.5, nz);          // topete jogado p/ cima
+            // ondas: sulcos perpendiculares ao penteado (frente -> trás)
+            const fase = 12 * (nz * 0.9 - ny * 0.4) + 2.6 * Math.sin(4.5 * nx + nz * 2.5) + 1.2 * Math.sin(9 * ny);
+            const onda = Math.sin(fase);
+            esp += 0.06 * onda * (0.5 + 0.5 * ssC(-0.2, 0.3, ny));
+            // fios: sulcos finos ao longo do penteado
+            const fio = Math.sin(70 * nx + 6 * Math.sin(nz * 5)) * 0.5 + 0.5;
+            esp += 0.01 * fio;
+            // nuca virando para fora
+            const nuca = ssC(-0.25, -0.6, ny) * ssC(0.0, -0.5, nz);
+            esp += 0.045 * nuca * (0.6 + 0.4 * Math.sin(nx * 14));
+            esp = -0.04 + (0.06 + esp) * Math.pow(ssC(0.0, 1.0, mk), 1.4);
+            const k = 1 + esp;
+            pc.setXYZ(i, hx * S.x * (1 + esp * 0.95), 0.11 + hy * S.y * k, hz * S.z * k - 0.002);
+            // cor: raiz escura, pontas mel (no alto do topete e nas ondas)
+            const luz = Math.min(1, Math.max(0, 0.3 * ny + 0.45 * Math.max(0, onda) + 0.2 * hashC(nx * 30, ny * 30, nz * 30) + 0.3 * nuca - 0.1));
+            cc.copy(raiz).lerp(meio, 0.35 + 0.65 * fio).lerp(ponta, Math.min(1, luz * 0.9 + 0.25 * Math.max(0, onda) * Math.max(0, ny)));
+            coresC.set([cc.r, cc.g, cc.b], i * 3);
         }
-        cachos.instanceMatrix.needsUpdate = true;
-        c.add(cachos);
-        this.materiais.push(cachos.material);
+        geoC.setAttribute('color', new THREE.BufferAttribute(coresC, 3));
+        geoC.computeVertexNormals();
+        const matC = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, side: THREE.DoubleSide });
+        this.materiais.push(matC);
+        c.add(new THREE.Mesh(geoC, matC));
+
+
     }
 
     /* Plano de recorte compartilhado (efeito de transformação) */
