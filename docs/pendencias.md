@@ -1,5 +1,16 @@
 # Pendências do Caíque (site novo)
 
+## Site-história (branch historia-3d)
+
+- **Boneco 3D**: hoje é o boneco feito em código (`js/avatar/Boneco.js`). Para trocar pelo modelo do Meshy:
+  1. Exportar `.glb` com textura, malha reduzida (20 a 30 mil faces) e as animações Walking, Idle e Wave.
+  2. Salvar como `assets/avatar.glb`.
+  3. Em `js/config.js`, trocar `modelo: null` por `modelo: new URL('../assets/avatar.glb', import.meta.url).href`.
+  Se o arquivo falhar, o site volta sozinho para o boneco de código.
+- **Falas do boneco**: as de cada capítulo ficam em `data-fala-cap` no `index.html`; as dos projetos em `data-fala-parada`; as do clique em `FALAS_CLIQUE` (`js/config.js`).
+- **Enquadramento da foto x boneco**: a foto do hero e a câmera inicial em `js/avatar/Cena.js` usam a mesma escala (foto com 80vh de altura). Se trocar a foto, ajuste os dois juntos.
+
+
 Tudo isso fica em `js/config.js`. Enquanto estiver vazio, o site mostra a versão segura (nada inventado).
 
 1. **Links das redes** (`LINKS`): WhatsApp, Instagram e LinkedIn ainda estão com `'#'`.

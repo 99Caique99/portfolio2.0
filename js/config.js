@@ -41,30 +41,20 @@ export const DEPOIMENTOS = [];
    Formato: { data: 'DD/MM/AAAA', performance, acessibilidade, boasPraticas, seo } */
 export const SCORES = null;
 
-/* Hero ------------------------------------------------------------------ */
-export const HERO = {
-    // Foto do hero: enviada pelo Caíque em 04/12/2026 (fundo removido aqui, com canal alfa).
-    // Arquivo local, então o WebGL não depende de CORS.
-    foto: new URL('../assets/caique-hero.webp', import.meta.url).href,
-    // Reserva: a foto antiga do site (i.ibb.co), se o arquivo local faltar.
-    fotoLocal: 'https://i.ibb.co/qLGzsQvd/eusembgnew.png',
-    // Imagem provisória (só para testes).
-    fotoProvisoria: new URL('../assets/placeholder-busto.png', import.meta.url).href,
-    // Lente revelando a foto colorida (true) ou em P&B tipo mármore (false).
-    lenteColorida: true,   // aprovado pelo Caíque em 04/12
-    // Pontos do rosto para o passeio da lente, em proporção da foto (0..1).
-    rosto: [
-        { nome: 'olho esquerdo', u: 0.305, v: 0.43 },
-        { nome: 'olho direito', u: 0.415, v: 0.425 },
-        { nome: 'nariz', u: 0.32, v: 0.5 },
-        { nome: 'boca', u: 0.335, v: 0.575 },
-        { nome: 'orelha', u: 0.68, v: 0.48 },
-        { nome: 'testa', u: 0.44, v: 0.3 }
-    ],
-    // Enquadramento da foto, em frações da viewport (x, y e largura).
-    // A altura sai da proporção da imagem.
-    quadro: {
-        celular: { x: -0.12, y: -0.02, w: 1.3 },
-        desktop: { x: 0.4, y: -0.1, w: 0.66 }
-    }
+/* Avatar 3D ---------------------------------------------------------------
+   modelo: caminho de um .glb com rig e animações (Walking, Idle, Wave), por
+   exemplo gerado no Meshy a partir da foto. Enquanto for null, o site usa o
+   boneco feito em código (js/avatar/Boneco.js).
+   Exemplo: modelo: new URL('../assets/avatar.glb', import.meta.url).href */
+export const AVATAR = {
+    modelo: null
 };
+
+/* Falas do boneco quando clicam nele (sorteadas) */
+export const FALAS_CLIQUE = [
+    'Ei! Isso faz cócegas.',
+    'Bora continuar?',
+    'Rola mais um pouco.',
+    'Opa! Tô aqui.',
+    'Clica em pedir orçamento, vai.'
+];
