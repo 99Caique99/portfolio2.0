@@ -82,7 +82,7 @@ export const ORBITA = {
         saccadeIntervalo: [2, 4],
         saccadeAmplitude: 0.04,
         piscarIntervalo: [3.5, 7],
-        piscarDuracao: 0.17,
+        piscarDuracao: 0.26,
         laminas: 7,            // lâminas do diafragma
         voltaAnelExterno: 90,  // segundos por volta (sentido horário)
         voltaAnelMedio: 40,    // (anti-horário)
@@ -90,7 +90,7 @@ export const ORBITA = {
         grao: 0.018,
         duracaoMinima: 2.4,    // s: a pupila nunca abre mais rápido que isso
         limite: 4,             // s: a abertura nunca segura o conteúdo além disso
-        travessia: 1.5         // s: pupila cobre a tela e a câmera atravessa
+        travessia: 1.7         // s: pupila cobre a tela e a câmera atravessa
     },
     // Foto real do olho (enviada pelo Caíque em 03/12/2026; origem/licença: ver assets/CREDITOS.md).
     // Pontos em px da imagem original (2028 x 1352).

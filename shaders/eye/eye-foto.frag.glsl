@@ -184,7 +184,7 @@ vec3 irisMecanica(vec2 rel, float R, float wpx, vec2 lightDir, out float hole) {
     float holeR = mix(0.10, 0.27, uAperture);
     holeR = mix(holeR, 0.97, uDilate);
     float seg = TAU / N;
-    float rotB = -uAperture * 1.3 - uDilate;
+    float rotB = -uAperture * 1.3 - uDilate * 0.8;
     float aa2 = mod(ang - rotB, seg) - seg * 0.5;
     float poly = mix(holeR * cos(seg * 0.5) / cos(aa2), holeR, 0.65);
     float housing = 0.30;
@@ -248,8 +248,9 @@ void main() {
     vec2 p = (frag - 0.5 * uRes) / uRes.y;
     float pxs = 1.0 / uRes.y;
 
-    float zoomE = uZoom * uZoom * (3.0 - 2.0 * uZoom);
-    float scale = uScale * mix(1.0, 0.012, zoomE);
+    // zoom exponencial: a velocidade aparente fica constante (o linear parece acelerar no fim)
+    float zoomE = uZoom;
+    float scale = uScale * pow(0.012, zoomE);
     vec2 anchor = mix(uAnchor, uIris.xy + uGaze, zoomE);
     vec2 px = anchor + vec2(p.x - uEyePos.x, -(p.y - uEyePos.y)) * scale;
     float wpx = scale * pxs;   // 1 px da tela em px da foto

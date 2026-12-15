@@ -13,11 +13,22 @@ import frag from '../../shaders/eye/eye-foto.frag.glsl?raw';
 const TAU = Math.PI * 2;
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
-const expoOut = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 const backOut = (t, s = 2.2) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
-const inOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const outCubic = (t) => 1 - Math.pow(1 - t, 3);
+const inOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
 // lerp independente da taxa de quadros (k é o fator por quadro a 60 fps)
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.pow(1 - k, dt * 60));
+// mola criticamente amortecida (Euler implícito): acelera e freia como um músculo, sem tranco
+function mola(s, alvo, omega, dt) {
+    const f = 1 + 2 * dt * omega, oo = omega * omega, hoo = dt * oo, hhoo = dt * hoo;
+    const inv = 1 / (f + hhoo);
+    const x = (f * s.x + dt * s.v + hhoo * alvo) * inv;
+    s.v = (s.v + hoo * (alvo - s.x)) * inv;
+    s.x = x;
+    return x;
+}
+// deriva lenta (o olho nunca fica 100% parado): soma de senos incomensuráveis
+const deriva = (t, f) => Math.sin(t * 0.73 * f + 1.3) * 0.6 + Math.sin(t * 1.37 * f + 0.4) * 0.3 + Math.sin(t * 2.91 * f) * 0.1;
 
 export class Eye {
     constructor({ paleta, params, foto, textura, reduzido = false }) {
@@ -82,6 +93,10 @@ export class Eye {
         this.t = 0;
         this.alvo = { x: 0, y: 0 };        // cursor normalizado -1..1
         this.olhar = { x: 0, y: 0 };
+        this.m = { gx: { x: 0, v: 0 }, gy: { x: 0, v: 0 }, sx: { x: 0, v: 0 }, sy: { x: 0, v: 0 },
+            ap: { x: 0, v: 0 }, lx: { x: 0.4, v: 0 }, ly: { x: 0.3, v: 0 } };
+        this.luzAlvo = { x: 0.4, y: 0.3 };
+        this.velAneis = 0;
         this.sacc = { x: 0, y: 0, prox: rand(...this.p.saccadeIntervalo) };
         this.piscar = { prox: rand(1.6, 2.4), t: -1 };
         this.progressoAlvo = 0;            // vindo do LoadingManager
@@ -112,7 +127,8 @@ export class Eye {
     olharPara(nx, ny) {
         this.alvo.x = nx; this.alvo.y = ny;
         // o cursor também é a luz que bate no rosto
-        this.uniforms.uLight.value.set(nx * (this.aspect || 1.6) * 0.5, ny * 0.5);
+        this.luzAlvo.x = nx * (this.aspect || 1.6) * 0.5;
+        this.luzAlvo.y = ny * 0.5;
     }
 
     // 0..1 vindo do LoadingManager
@@ -145,7 +161,7 @@ export class Eye {
     _travar() {
         this.fase = 'travando';
         this.faseT = 0;
-        // cada anel para no índice de 30° mais próximo à frente, com um pequeno ressalto
+        // cada anel para no próximo índice de 30° à frente, no sentido em que já girava
         const passo = TAU / 12;
         const alvo = (a, dir) => (dir > 0 ? Math.ceil(a / passo) : Math.floor(a / passo)) * passo;
         this.trava = {
@@ -179,14 +195,20 @@ export class Eye {
             this.sacc.prox = rand(...p.saccadeIntervalo);
             this.sacc.t0 = this.t;
         }
-        const tx = this.alvo.x * p.alcance[0] * mov + this.sacc.x;
-        const ty = this.alvo.y * p.alcance[1] * mov + this.sacc.y;
-        // o cursor é seguido com lerp lento; a saccade é um salto rápido por cima
-        this.olhar.x = damp(this.olhar.x, tx, this._saltando() ? 0.45 : p.seguir, dt);
-        this.olhar.y = damp(this.olhar.y, ty, this._saltando() ? 0.45 : p.seguir, dt);
+        // perseguição suave do cursor (mola ~0,25 s) + saccade rápida (~60 ms, sem tranco) + deriva
+        const om = 4 + p.seguir * 40;   // seguir 0,08 => ω ≈ 7,2
+        const gx = mola(this.m.gx, this.alvo.x * p.alcance[0] * mov, om, dt);
+        const gy = mola(this.m.gy, this.alvo.y * p.alcance[1] * mov, om, dt);
+        const sx = mola(this.m.sx, this.sacc.x, 38, dt);
+        const sy = mola(this.m.sy, this.sacc.y, 38, dt);
+        const dv = 0.006 * mov;
+        this.olhar.x = gx + sx + deriva(this.t, 1) * dv;
+        this.olhar.y = gy + sy + deriva(this.t + 17, 0.8) * dv - (this.uniforms.uBlink.value * 0.035);
         // em px da foto: y da foto cresce para baixo
         const R = this.foto.iris.r;
         u.uGaze.value.set(this.olhar.x * R, -this.olhar.y * R);
+        // a luz (cursor) também anda com inércia
+        u.uLight.value.set(mola(this.m.lx, this.luzAlvo.x, 5, dt), mola(this.m.ly, this.luzAlvo.y, 5, dt));
 
         // ---------- piscar
         let blink = 0;
@@ -195,56 +217,61 @@ export class Eye {
             if (this.piscar.prox <= 0 && this.piscar.t < 0) { this.piscar.t = 0; }
             if (this.piscar.t >= 0) {
                 this.piscar.t += dt;
+                // fecha rápido (30%), segura um instante (8%), abre devagar (62%)
                 const k = this.piscar.t / p.piscarDuracao;
-                blink = k < 0.45 ? Math.sin((k / 0.45) * Math.PI * 0.5) : Math.max(0, 1 - (k - 0.45) / 0.55);
-                blink = Math.pow(blink, 0.8);
+                if (k < 0.3) blink = Math.pow(k / 0.3, 2);
+                else if (k < 0.38) blink = 1;
+                else blink = 1 - outCubic(clamp01((k - 0.38) / 0.62));
                 if (k >= 1) { this.piscar.t = -1; this.piscar.prox = rand(...p.piscarIntervalo); }
             }
         }
         u.uBlink.value = blink;
 
         // ---------- anéis
+        // os anéis ganham velocidade aos poucos ao acordar (nada começa no tranco)
         const corre = this.fase === 'carregando' || this.fase === 'acordando' || this.fase === 'aberto';
         if (corre) {
-            const vel = this.reduzido ? 0.15 : 1;
+            this.velAneis = damp(this.velAneis, this.reduzido ? 0.15 : 1, 0.025, dt);
+            const vel = this.velAneis;
             this.aneis.ext -= (TAU / p.voltaAnelExterno) * dt * vel;
             this.aneis.med += (TAU / p.voltaAnelMedio) * dt * vel;
             this.aneis.eng += 0.9 * dt * vel;
-            // anel interno: um tranco por segundo (escape), com ressalto
+            // anel interno: gira contínuo com uma leve pulsação de escape (sem trancos)
             this._escape = (this._escape || 0) + dt * vel;
-            const passo = Math.floor(this._escape);
-            const f = Math.min(1, (this._escape - passo) / 0.18);
-            this.aneis.int = -(passo + backOut(f, 3)) * (TAU / 24);
+            this.aneis.int = -(this._escape * TAU / 28) - Math.sin(this._escape * TAU) * 0.012 * vel;
         }
 
         // ---------- fases
         if (this.fase === 'acordando') {
             // pálpebras abrem e a luz sobe (0,9 s), a moldura aparece em seguida
-            u.uIntro.value = expoOut(clamp01(this.faseT / 0.9));
-            if (this.faseT > 0.5) { this.fase = 'carregando'; this.faseT = 0; this._tCarga = 0; }
+            // as pálpebras abrem devagar (1,3 s), como quem acorda
+            u.uIntro.value = outCubic(clamp01((this.faseT - 0.15) / 1.3));
+            if (this.faseT > 0.6) { this.fase = 'carregando'; this.faseT = 0; this._tCarga = 0; this._tIntro = 0.6; }
         }
         if (this.fase === 'carregando' || this.fase === 'aberto') {
-            u.uIntro.value = Math.max(u.uIntro.value, expoOut(clamp01((this.t) / 0.9)));
+            u.uIntro.value = Math.max(u.uIntro.value, outCubic(clamp01((this.t - 0.15) / 1.3)));
         }
         if (this.fase === 'carregando') {
             this._tCarga += dt;
             // duração mínima: a pupila não abre mais rápido que a curva de tempo,
             // e nunca segura além do limite (o conteúdo não fica preso)
-            const minimo = clamp01(this._tCarga / p.duracaoMinima);
+            const minimo = inOutSine(clamp01(this._tCarga / p.duracaoMinima));
             const teto = this._tCarga >= p.limite ? 1 : Math.min(this.progressoAlvo, minimo);
-            this.progresso = damp(this.progresso, teto, 0.12, dt);
-            if (teto >= 1 && this.progresso > 0.995) { this.progresso = 1; this._travar(); }
+            // a pupila segue o progresso por mola: os saltos do LoadingManager viram um movimento contínuo
+            this.progresso = Math.min(1, mola(this.m.ap, teto, 6, dt));
+            if (teto >= 1 && this.progresso > 0.992) { this.progresso = 1; this._travar(); }
         }
         if (this.fase === 'aberto') this.progresso = 1;
-        u.uAperture.value = inOutCubic(this.progresso);
+        u.uAperture.value = this.progresso;
 
         if (this.fase === 'travando') {
-            const k = clamp01(this.faseT / 0.42);
-            const e = backOut(k, 2.6);
+            // os anéis freiam até o índice e assentam com um ressalto pequeno
+            const k = clamp01(this.faseT / 0.75);
+            const e = backOut(k, 1.1);
             const { de, para } = this.trava;
             for (const key of Object.keys(de)) this.aneis[key] = de[key] + (para[key] - de[key]) * e;
             // flash curto do "clique"
-            u.uLock.value = Math.exp(-this.faseT * 7) * clamp01(this.faseT * 30);
+            u.uLock.value = Math.exp(-Math.max(0, this.faseT - 0.45) * 5) * clamp01((this.faseT - 0.4) * 12);
             if (k >= 1) { this.fase = 'travado'; this.faseT = 0; }
         } else if (this.fase !== 'atravessando') {
             u.uLock.value = damp(u.uLock.value, 0, 0.2, dt);
@@ -254,8 +281,8 @@ export class Eye {
             const T = p.travessia;
             const k = clamp01(this.faseT / T);
             // 0..45%: pupila dilata e cobre a íris; 25..100%: câmera entra
-            u.uDilate.value = inOutCubic(clamp01(k / 0.55));
-            u.uZoom.value = inOutCubic(clamp01((k - 0.25) / 0.75));
+            u.uDilate.value = inOutSine(clamp01(k / 0.5));
+            u.uZoom.value = inOutSine(clamp01((k - 0.2) / 0.8));
             u.uBlink.value = 0;
             if (k >= 1) { this.fase = 'fim'; if (this.aoTerminar) this.aoTerminar(); }
         }
@@ -265,11 +292,6 @@ export class Eye {
         // ponteiros: horas e minutos (ângulo de relógio, 0 = 12h)
         const h = this._hora;
         u.uHands.value.set(((h.h % 12) + h.m / 60) / 12 * TAU, (h.m + h.s / 60) / 60 * TAU);
-    }
-
-    _saltando() {
-        // os primeiros 60 ms depois de sortear uma saccade
-        return this.sacc.t0 !== undefined && this.t - this.sacc.t0 < 0.07;
     }
 
     dispose() {
