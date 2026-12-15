@@ -171,3 +171,15 @@ a.vitrine__aba:hover, a.vitrine__aba:focus-visible { color: var(--iris-claro); }
     .vitrine__nome-atual { font-size: 1.25rem; }
 }
 .vitrine__visitar { white-space: nowrap; }
+
+/* capa quando a captura não carrega */
+.vitrine__dado.sem-imagem img { visibility: hidden; }
+.vitrine__dado.sem-imagem {
+    display: grid; place-items: end start; padding: clamp(18px, 3vw, 36px);
+    background: radial-gradient(120% 90% at 80% 10%, rgba(61, 123, 255, .5), transparent 60%), linear-gradient(160deg, #1b2030, var(--grafite));
+}
+.vitrine__dado.sem-imagem::after {
+    content: attr(data-capa); position: absolute; left: clamp(18px, 3vw, 36px); bottom: clamp(18px, 3vw, 36px); right: 18px;
+    font-size: clamp(1.6rem, 1rem + 2vw, 3rem); font-weight: 600; letter-spacing: -.04em; line-height: 1; color: var(--papel);
+}
+html, body { overflow-x: clip; }

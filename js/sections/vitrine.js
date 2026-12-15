@@ -31,6 +31,14 @@ export function initVitrine({ reduzido }) {
         cliente: $('[data-vitrine-cliente]'), tipo: $('[data-vitrine-tipo]'), ano: $('[data-vitrine-ano]'),
         visitar: $('[data-vitrine-visitar]'), visitarTexto: $('[data-vitrine-visitar-texto]')
     };
+    // sem a captura (falhou ao carregar ou bloqueada), o cartão vira uma capa com o nome
+    dados.forEach((d) => {
+        const img = d.querySelector('img');
+        const falhou = () => d.classList.add('sem-imagem');
+        img.addEventListener('error', falhou);
+        if (img.complete && !img.naturalWidth && img.src) falhou();
+        d.dataset.capa = d.dataset.nome;
+    });
     const projetos = dados.filter((d) => d.hasAttribute('data-externo')).length;
     ui.total.textContent = String(projetos).padStart(2, '0');
 
