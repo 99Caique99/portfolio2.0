@@ -146,6 +146,7 @@
         <!-- PROJETOS -->
         <section class="projetos" id="projetos" aria-labelledby="projetos-titulo">
             <div class="cabeca">
+                <p class="secao__abas mono"><span class="is-ativa">[Arquivo]</span> <a href="#vitrine">[Destaques]</a></p>
                 <h2 class="titulo" id="projetos-titulo">Projetos <span class="destaque">recentes.</span></h2>
                 <p class="cabeca__apoio"><span class="so-mouse">Passe o mouse numa linha: a lente amplia o projeto.</span><span class="so-toque">Toque numa linha para ver o projeto.</span></p>
             </div>
@@ -194,56 +195,50 @@
             <div class="lente-vidro" aria-hidden="true" data-lente-vidro><div class="lente-vidro__conteudo" data-lente-conteudo></div></div>
         </section>
 
-        <!-- VITRINE: os mesmos projetos em tela cheia (a lista acima é o arquivo) -->
+        <!-- VITRINE: depois da lista normal (o arquivo), os projetos numa roda em loop infinito com o cartão no meio -->
         <section class="vitrine" id="vitrine" aria-labelledby="vitrine-titulo" data-vitrine>
             <div class="vitrine__palco" data-vitrine-palco>
                 <header class="vitrine__topo">
-                    <h2 class="vitrine__titulo" id="vitrine-titulo">Vitrine</h2>
-                    <p class="vitrine__contador mono" aria-hidden="true"><span data-vitrine-atual>01</span> / 03</p>
+                    <h2 class="vitrine__titulo" id="vitrine-titulo"><span class="vitrine__aba is-ativa">[Destaques]</span></h2>
+                    <a class="vitrine__aba" href="#projetos">[Arquivo]</a>
+                    <p class="vitrine__contador mono" aria-hidden="true"><span data-vitrine-atual>01</span> / <span data-vitrine-total>04</span></p>
                 </header>
-                <div class="vitrine__rolo" aria-hidden="true" data-vitrine-rolo></div>
-                <ol class="vitrine__lista" data-vitrine-lista>
-                <li class="vitrine__item" data-vitrine-item>
-                    <a class="vitrine__link" href="https://espacomotivaacao.netlify.app/" target="_blank" rel="noopener">
-                        <figure class="vitrine__quadro">
-                            <img src="https://i.ibb.co/HT0hfPRK/Captura-de-tela-2026-03-28-212042.png" alt="" width="1440" height="900" loading="lazy" decoding="async">
-                        </figure>
-                        <span class="vitrine__legenda">
-                            <span class="vitrine__num mono">01</span>
-                            <span class="vitrine__nome">Espaço MotivaAção</span>
-                            <span class="vitrine__meta mono">Psicopedagogia · 2026</span>
-                            <span class="vitrine__ver">Ver site <span aria-hidden="true">↗</span></span>
-                        </span>
-                    </a>
-                </li>
-                <li class="vitrine__item" data-vitrine-item>
-                    <a class="vitrine__link" href="https://medemarcenaria.netlify.app/" target="_blank" rel="noopener">
-                        <figure class="vitrine__quadro">
-                            <img src="https://i.ibb.co/mV9h6fqc/Captura-de-tela-2026-03-28-210550.png" alt="" width="1440" height="900" loading="lazy" decoding="async">
-                        </figure>
-                        <span class="vitrine__legenda">
-                            <span class="vitrine__num mono">02</span>
-                            <span class="vitrine__nome">Mede Marcenaria</span>
-                            <span class="vitrine__meta mono">Marcenaria · 2026</span>
-                            <span class="vitrine__ver">Ver site <span aria-hidden="true">↗</span></span>
-                        </span>
-                    </a>
-                </li>
-                <li class="vitrine__item" data-vitrine-item>
-                    <a class="vitrine__link" href="https://emilylopesportfoliofotografia.netlify.app/" target="_blank" rel="noopener">
-                        <figure class="vitrine__quadro">
-                            <img src="https://i.ibb.co/B5HNGsWr/Captura-de-tela-2026-03-28-211221.png" alt="" width="1440" height="900" loading="lazy" decoding="async">
-                        </figure>
-                        <span class="vitrine__legenda">
-                            <span class="vitrine__num mono">03</span>
-                            <span class="vitrine__nome">Emily Lopes Fotografia</span>
-                            <span class="vitrine__meta mono">Fotografia · 2026</span>
-                            <span class="vitrine__ver">Ver site <span aria-hidden="true">↗</span></span>
-                        </span>
-                    </a>
-                </li>
-                </ol>
-                <div class="vitrine__progresso" aria-hidden="true"><span data-vitrine-barra></span></div>
+
+                <div class="vitrine__roda" aria-hidden="true" data-vitrine-roda></div>
+
+                <div class="vitrine__cartao" data-vitrine-cartao>
+                    <ul class="vitrine__dados" aria-hidden="true">
+                    <li class="vitrine__dado" data-vitrine-dado data-num="01" data-nome="Espaço MotivaAção" data-tipo="Psicopedagogia" data-ano="2026" data-link="https://espacomotivaacao.netlify.app/" data-externo>
+                        <img src="https://i.ibb.co/HT0hfPRK/Captura-de-tela-2026-03-28-212042.png" alt="" width="1440" height="900" loading="lazy" decoding="async">
+                    </li>
+                    <li class="vitrine__dado" data-vitrine-dado data-num="02" data-nome="Mede Marcenaria" data-tipo="Marcenaria" data-ano="2026" data-link="https://medemarcenaria.netlify.app/" data-externo>
+                        <img src="https://i.ibb.co/mV9h6fqc/Captura-de-tela-2026-03-28-210550.png" alt="" width="1440" height="900" loading="lazy" decoding="async">
+                    </li>
+                    <li class="vitrine__dado" data-vitrine-dado data-num="03" data-nome="Emily Lopes Fotografia" data-tipo="Fotografia" data-ano="2026" data-link="https://emilylopesportfoliofotografia.netlify.app/" data-externo>
+                        <img src="https://i.ibb.co/B5HNGsWr/Captura-de-tela-2026-03-28-211221.png" alt="" width="1440" height="900" loading="lazy" decoding="async">
+                    </li>
+                    <li class="vitrine__dado vitrine__dado--eu" data-vitrine-dado data-num="[:)]" data-nome="Surpresa, sou eu!" data-tipo="Sobre" data-ano="desde 2024" data-link="#sobre">
+                        <img src="./assets/caique-hero.webp" alt="" width="700" height="710" loading="lazy" decoding="async">
+                    </li>
+                    </ul>
+                    <span class="vitrine__canto vitrine__canto--a" aria-hidden="true"></span>
+                    <span class="vitrine__canto vitrine__canto--b" aria-hidden="true"></span>
+                </div>
+
+                <div class="vitrine__detalhe" aria-live="polite">
+                    <p class="vitrine__nome-atual" data-vitrine-nome>Espaço MotivaAção</p>
+                    <dl class="vitrine__ficha mono">
+                        <div><dt>Cliente</dt><dd data-vitrine-cliente>Espaço MotivaAção</dd></div>
+                        <div><dt>Tipo</dt><dd data-vitrine-tipo>Psicopedagogia</dd></div>
+                        <div><dt>Ano</dt><dd data-vitrine-ano>2026</dd></div>
+                    </dl>
+                    <a class="vitrine__visitar" href="https://espacomotivaacao.netlify.app/" target="_blank" rel="noopener" data-vitrine-visitar><span data-vitrine-visitar-texto>Visitar projeto</span> <span aria-hidden="true">↗</span></a>
+                    <div class="vitrine__setas">
+                        <button type="button" class="vitrine__seta" data-vitrine-anterior aria-label="Projeto anterior">↑</button>
+                        <button type="button" class="vitrine__seta" data-vitrine-proximo aria-label="Próximo projeto">↓</button>
+                    </div>
+                </div>
+                <p class="vitrine__dica mono" aria-hidden="true">Role ou arraste</p>
             </div>
         </section>
 

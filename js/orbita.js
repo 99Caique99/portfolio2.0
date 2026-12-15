@@ -241,6 +241,7 @@ async function iniciar(fundos) {
                 tg += ms / 1000;
                 gsap.updateRoot(tg);
                 palco.passo(ms / 1000, new Date(t));
+                (window.__quadros || []).forEach((q) => q());
                 progressoUI();
             },
             entrar: () => olho && olho.entrar(),

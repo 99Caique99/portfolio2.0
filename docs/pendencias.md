@@ -23,7 +23,7 @@ Pendências novas:
 
 7. **Licença da foto do olho** (`assets/olho-real.webp`): falta o link de origem e a licença em `assets/CREDITOS.md` antes de publicar.
 8. **Globo igual ao orbita.bar**: este ambiente não abre o orbita.bar nem as imagens dele. O globo foi feito sem ver a referência. Falta um print ou vídeo do globo de lá.
-9. **Vitrine**: no josesentis.com a lista de projetos gira em loop (a lista aparece duas vezes). Aqui o loop é só o rolo de nomes à esquerda; as capturas não repetem, para não duplicar os links.
+9. **Vitrine (Destaques)**: refeita na linha do josesentis.com: abas [Destaques]/[Arquivo], roda de nomes numerados em loop infinito, cartão no meio, ficha (cliente, tipo, ano), "Visitar projeto" e o cartão "[:)] Surpresa, sou eu!" levando ao Sobre. Feita sem ver o site (só o texto dele); um print ou vídeo do josesentis ajudaria a acertar o movimento.
 
 Verificação:
 
