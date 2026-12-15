@@ -3,7 +3,7 @@ uniform vec4  uRect;
 uniform vec2  uLensPos;
 uniform float uLensR, uMag, uBarrel, uCA, uIrid, uGridW, uGridAmt, uAlpha, uTime;
 uniform mat3  uRot;
-uniform vec3  uLine, uBg;
+uniform vec3  uLine, uBg, uMeridiano;
 varying vec2 vLocal;
 varying vec2 vOff;
 
@@ -25,9 +25,6 @@ float gridLines(vec2 q, float z){
   l = max(l, aaLine(s.y - 0.42, uGridW));
   l = max(l, aaLine(s.y + 0.05, uGridW));
   l = max(l, aaLine(s.y + 0.55, uGridW));
-  // meridiano tracejado, como no vídeo
-  float traco = step(0.5, fract(s.y * 9.0));
-  l = max(l, aaLine(s.x, uGridW) * step(0.0, s.z) * traco);
   // círculo pequeno e fixo perto da borda superior direita
   l = max(l, aaLine(length(q - vec2(0.46, -0.52)) - 0.11, uGridW));
   return l;
@@ -71,6 +68,12 @@ void main(){
 
   // 5. grade em wireframe girando como bola rolando
   col = mix(col, uLine, gridLines(q, z) * uGridAmt);
+  // meridiano tracejado em latão (ecoa o globo)
+  {
+    vec3 sm = uRot * vec3(q.x, -q.y, z);
+    float traco = step(0.5, fract(sm.y * 9.0));
+    col = mix(col, uMeridiano, aaLine(sm.x, uGridW * 1.2) * step(0.0, sm.z) * traco * min(1.0, uGridAmt * 1.4));
+  }
 
   // 6. contorno de 1 px
   col = mix(col, uLine, smoothstep(1.0 - 1.5 / uLensR, 1.0, r));

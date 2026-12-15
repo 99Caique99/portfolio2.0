@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Protótipo: globo e hero | Órbita</title>
+    <meta name="claude:search" content="Protótipo do topo de um portfólio escuro: abertura com um olho azul cuja íris é um relógio, que mergulha na pupila e chega a um globo de pontos com Brasília marcada, anel orbital e satélite. Ao lado, o retrato do autor em pontos (dithering) com uma lente de vidro que mostra a foto colorida. Rolando, o globo encolhe e vira fundo.">
+    <meta name="theme-color" content="#0A0B0F">
+    <meta name="robots" content="noindex">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/sections.css">
+    <link rel="stylesheet" href="./orbita.css">
+</head>
+<body class="com-abertura">
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <canvas class="palco" aria-hidden="true" data-palco></canvas>
+
+    <!-- abertura: olho-relógio (some sozinha; o conteúdo já está no DOM por baixo) -->
+    <div class="abertura" data-abertura>
+        <header class="abertura__topo">
+            <span class="abertura__marca">caíque<span>.</span></span>
+            <p class="abertura__hora mono"><span class="abertura__rotulo">Brasília</span> <time data-hora>--:--</time></p>
+        </header>
+        <div class="sr-only" role="progressbar" aria-label="Carregando o site" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progresso></div>
+        <button class="abertura__pular" type="button" data-pular>Pular animação <span aria-hidden="true">→</span></button>
+        <p class="sr-only" aria-live="polite" data-anuncio></p>
+    </div>
+
+    <header class="nav" data-nav>
+        <a class="nav__logo" href="#inicio" aria-label="Caíque Alonso, início">caíque<span>.</span></a>
+        <nav aria-label="Principal">
+            <ul class="nav__links">
+                <li><a href="#projetos">Projetos</a></li>
+                <li><a href="#servicos">Serviços</a></li>
+                <li><a href="#metodo">Método</a></li>
+            </ul>
+        </nav>
+        <div class="nav__acoes">
+            <a class="botao botao--primario" href="#contato">
+                <span class="botao__texto">Pedir orçamento</span>
+                <span class="botao__seta" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></span>
+            </a>
+        </div>
+    </header>
+
+    <main id="conteudo" tabindex="-1">
+        <section class="hero" id="inicio" aria-labelledby="hero-titulo" data-hero>
+            <img class="hero__foto" src="../assets/caique-hero.webp" alt="Retrato de Caíque Alonso" width="700" height="710" fetchpriority="high" decoding="async" data-hero-foto>
+            <p class="sr-only">Ao fundo, um globo de pontos gira devagar, com Brasília marcada e a hora local ao lado.</p>
+
+            <div class="hero__conteudo" data-hero-texto>
+                <p class="hero__eyebrow" data-entra>Desenvolvedor de landing pages</p>
+                <h1 class="hero__titulo glitch" id="hero-titulo" aria-label="Desenhado à mão. Codado para vender." data-glitch>
+                    <span class="glitch__base" aria-hidden="true">
+                        <span class="linha" data-linha>Desenhado</span>
+                        <span class="linha" data-linha>à mão.</span>
+                        <span class="linha" data-linha><span class="destaque">Codado para vender.</span></span>
+                    </span>
+                </h1>
+                <p class="hero__texto" data-entra>Landing pages e sites de alta performance para pequenos negócios que querem vender mais.</p>
+                <div class="hero__acoes" data-entra>
+                    <a class="botao botao--primario" href="#contato">
+                        <span class="botao__texto">Pedir orçamento</span>
+                        <span class="botao__seta" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></span>
+                    </a>
+                    <a class="botao botao--secundario" href="#projetos">
+                        <span class="botao__texto">Ver projetos</span>
+                        <span class="botao__seta" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Brasília: rótulo que acompanha o marcador do globo -->
+        <p class="globo__marco mono" aria-hidden="true" data-marco><span class="globo__ponto"></span>Brasília <time data-marco-hora>--:--</time></p>
+
+        <section class="proxima" id="projetos" aria-labelledby="proxima-titulo">
+            <p class="proxima__rotulo mono">Etapa 3</p>
+            <h2 class="proxima__titulo" id="proxima-titulo">Projetos: arquivo e vitrine</h2>
+            <p class="proxima__texto">Esta parte entra na próxima parada. Role até aqui para ver o globo encolher e virar fundo.</p>
+        </section>
+        <section class="proxima proxima--vazia" aria-hidden="true"></section>
+    </main>
+
+    <script type="module" src="./orbita.js"></script>
+</body>
+</html>

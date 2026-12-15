@@ -31,6 +31,7 @@ uniform float uDilate;
 uniform float uZoom;
 uniform float uLock;
 uniform float uIntro;
+uniform float uFade;        // 0..1 a abertura some sobre a cena do globo
 uniform vec4  uRings;       // externo, médio, interno, engrenagens
 uniform vec3  uHands;      // horas, minutos, segundos (rad, 0 = 12h)
 uniform sampler2D uDial;    // mostrador (marcas, índices, números) desenhado em canvas
@@ -457,5 +458,5 @@ void main() {
     col = pow(col, vec3(1.0 / 2.2));
     col = mix(cNoite, col, fade);
     col += (hash(frag + fract(uTime) * 91.0) - 0.5) * uGrain;
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = vec4(col, 1.0 - uFade);
 }

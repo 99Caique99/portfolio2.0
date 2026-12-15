@@ -92,6 +92,22 @@ export const ORBITA = {
         limite: 4,             // s: a abertura nunca segura o conteúdo além disso
         travessia: 1.7         // s: pupila cobre a tela e a câmera atravessa
     },
+    globo: {
+        pontos: 42000,          // pontos da esfera de Fibonacci (só os de terra ficam)
+        pontosCelular: 22000,
+        tamanhoPonto: 0.0095,   // diâmetro em unidades do globo (raio 1)
+        inclinacao: -18,        // eixo (graus)
+        voltaSegundos: 75,      // 1 volta a cada 75 s
+        inercia: 2.4,           // quanto o arraste demora para parar
+        arrasteSensibilidade: 0.012,
+        giroInicial: 28,        // Brasília começa 28° à esquerda do centro e cruza a frente
+        marco: { nome: 'Brasília', lat: -15.79, lon: -47.88 },
+        orbita: { raio: 1.48, inclinacao: [74, -16], voltaSegundos: 22, satelite: 0.034 },
+        // enquadramento (centro em fração da tela, raio em fração da altura)
+        hero: { desktop: { x: 0.64, y: 0.46, r: 0.33 }, celular: { x: 0.3, y: 0.26, r: 0.4 } },
+        fundo: { desktop: { x: 0.74, y: 0.5, r: 0.24, alpha: 0.32 }, celular: { x: 0.62, y: 0.42, r: 0.3, alpha: 0.26 } },
+        chegada: 1.8            // s: a câmera chega de longe depois da pupila
+    },
     // Foto real do olho (enviada pelo Caíque em 03/12/2026; origem/licença: ver assets/CREDITOS.md).
     // Pontos em px da imagem original (2028 x 1352).
     fotoOlho: {

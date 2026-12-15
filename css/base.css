@@ -34,11 +34,11 @@ h1, h2, h3, p { margin: 0; }
     border-radius: 4px;
 }
 
-/* Destaque: serifa itálica com gradiente laranja -> rosa (DNA visual) */
+/* Destaque: a mesma sans, com o gradiente íris (sem serifa itálica) */
 .destaque {
-    font-family: var(--serif);
-    font-style: italic;
-    font-weight: 400;
+    font-family: var(--sans);
+    font-style: normal;
+    font-weight: inherit;
     background: var(--grad);
     -webkit-background-clip: text;
     background-clip: text;
@@ -74,15 +74,16 @@ h1, h2, h3, p { margin: 0; }
 .botao:hover .botao__seta svg, .botao:focus-visible .botao__seta svg { transform: translate(3px, -3px); }
 
 .botao--primario {
-    background: linear-gradient(90deg, var(--orange), var(--pink), var(--orange));
+    background: linear-gradient(90deg, var(--iris-claro), #C7DBFF, var(--iris-claro));
     background-size: 200% 100%;
     background-position: 0 0;
-    color: #fff;
-    box-shadow: 0 10px 30px -10px rgba(255, 92, 40, .65);
+    color: var(--noite);
+    box-shadow: 0 10px 30px -10px rgba(61, 123, 255, .65);
 }
+.botao--primario .botao__seta { border-left-color: rgba(10, 11, 15, .16); }
 .botao--primario:hover, .botao--primario:focus-visible { background-position: 100% 0; }
 
-.botao--secundario { background: #fff; color: #0B0A0C; }
+.botao--secundario { background: var(--papel); color: var(--noite); }
 .botao--secundario .botao__seta { border-left-color: rgba(0, 0, 0, .14); }
 
 @media (prefers-reduced-motion: reduce) {

@@ -9,7 +9,8 @@ export default defineConfig({
         target: 'es2020',
         rollupOptions: {
             input: {
-                olho: resolve(import.meta.dirname, 'prototype/eye-clock.html')
+                olho: resolve(import.meta.dirname, 'prototype/eye-clock.html'),
+                orbita: resolve(import.meta.dirname, 'prototype/orbita.html')
             }
         }
     },

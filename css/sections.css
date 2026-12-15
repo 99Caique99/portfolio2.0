@@ -37,7 +37,7 @@
 /* gradiente escuro subindo atrás do texto (celular) */
 .hero::before {
     content: ''; position: absolute; inset: auto 0 0 0; height: 62%; z-index: -1;
-    background: linear-gradient(to top, var(--bg) 35%, rgba(11, 10, 12, .85) 60%, rgba(11, 10, 12, 0));
+    background: linear-gradient(to top, var(--bg) 35%, rgba(10, 11, 15, .85) 60%, rgba(10, 11, 15, 0));
     pointer-events: none;
 }
 .hero__foto {
@@ -69,8 +69,9 @@
     mix-blend-mode: screen;
 }
 .glitch__fantasma, .glitch__fantasma .destaque { -webkit-text-fill-color: currentColor; background: none; }
-.glitch__fantasma--r { color: #ff2a3c; }
+.glitch__fantasma--r { color: var(--iris); }
 .glitch__fantasma--c { color: #19e6ff; }
+.hero__eyebrow { font-family: var(--mono); font-size: .82rem; letter-spacing: .02em; }
 
 @media (min-width: 768px) {
     .hero { justify-content: center; padding-top: 96px; }

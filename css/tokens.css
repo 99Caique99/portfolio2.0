@@ -1,15 +1,25 @@
 :root {
-    --bg: #0B0A0C;
-    --surface: #141316;
-    --surface-2: #1B1A1E;
-    --line: rgba(255, 255, 255, .07);
-    --text: #F4F2EF;
-    --muted: #8D8B91;
-    --dim: #5C5A60;
-    --orange: #FF7A1F;
-    --pink: #FF2E78;
-    --grad: linear-gradient(90deg, var(--orange) 0%, var(--pink) 100%);
-    --lens-line: #FF4D6D;
+    /* Órbita: paleta "relojoaria noturna" */
+    --noite: #0A0B0F;
+    --grafite: #15171D;
+    --papel: #ECE8E1;
+    --nevoa: #8A8F9C;
+    --iris: #3D7BFF;
+    --iris-claro: #9CC2FF;
+    --latao: #C8A46A;
+
+    /* nomes antigos apontando para a paleta nova (as seções ainda usam) */
+    --bg: var(--noite);
+    --surface: var(--grafite);
+    --surface-2: #1C1F27;
+    --line: rgba(236, 232, 225, .08);
+    --text: var(--papel);
+    --muted: var(--nevoa);
+    --dim: #5B606C;
+    --orange: var(--iris-claro);
+    --pink: var(--iris);
+    --grad: linear-gradient(90deg, var(--iris) 0%, var(--iris-claro) 100%);
+    --lens-line: var(--iris-claro);
 
     --sans: 'Figtree', 'Onest', system-ui, sans-serif;
     --serif: 'Instrument Serif', 'Gambetta', serif;

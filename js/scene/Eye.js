@@ -68,6 +68,7 @@ export class Eye {
             uZoom: { value: 0 },
             uLock: { value: 0 },
             uIntro: { value: reduzido ? 1 : 0 },
+            uFade: { value: 0 },
             uRings: { value: new THREE.Vector4() },
             uHands: { value: new THREE.Vector3() },
             uDial: { value: Eye.mostrador(paleta) },
@@ -85,7 +86,8 @@ export class Eye {
             fragmentShader: frag,
             uniforms: this.uniforms,
             depthTest: false,
-            depthWrite: false
+            depthWrite: false,
+            transparent: true
         });
         this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.material);
         this.mesh.frustumCulled = false;

@@ -40,7 +40,7 @@ function mascararLinhas(titulo) {
     });
 }
 
-export async function montarHero({ config, reduzido = false, params = {}, onInfo } = {}) {
+export async function montarHero({ config, reduzido = false, params = {}, onInfo, renderer = null, paleta = null, semEstrelas = false, entradaPausada = false } = {}) {
     const canvas = document.querySelector('[data-palco]');
     const hero = document.querySelector('[data-hero]');
     const foto = document.querySelector('[data-hero-foto]');
@@ -62,7 +62,7 @@ export async function montarHero({ config, reduzido = false, params = {}, onInfo
     if (!reduzido) gsap.set([...linhas, ...entram], { autoAlpha: 0 });
 
     const cena = new HeroScene({
-        canvas, hero, config, params, reduzido, onInfo,
+        canvas, hero, config, params, reduzido, onInfo, renderer, paleta, semEstrelas,
         onPrimeiroQuadro: () => {
             // crossfade de 300 ms: a <img> some, mas continua no DOM para leitores de tela
             foto.classList.add('is-oculta');
@@ -108,6 +108,7 @@ export async function montarHero({ config, reduzido = false, params = {}, onInfo
         .to(linhas, { autoAlpha: 1, yPercent: 0, duration: 1.1, stagger: 0.08, startAt: { yPercent: 110 } }, 0.6)
         .to(entram.slice(1), { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.08, startAt: { y: 16 } }, 0.95);
     cena.intro = intro;
+    if (entradaPausada) intro.pause(0);
 
     /* ---------- Saída por scroll (reversível) ---------- */
     const celular = window.matchMedia('(max-width: 767px)').matches;

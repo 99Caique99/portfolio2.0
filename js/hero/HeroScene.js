@@ -8,11 +8,19 @@ import * as THREE from 'three';
 import { carregarFoto, gerarPontos, texturaDaLente, avaliarRecorte, breakpointAtual, GRADES } from './dither.js';
 import { Lens } from '../lens/Lens.js';
 
-const BASE = new URL('./shaders/', import.meta.url);
-const lerShader = (nome) => fetch(new URL(nome, BASE)).then((r) => {
-    if (!r.ok) throw new Error('shader ' + nome);
-    return r.text();
-});
+// shaders embutidos no bundle (Vite ?raw): nada de fetch em tempo de execução
+import pointsV from './shaders/points.vert.glsl?raw';
+import pointsF from './shaders/points.frag.glsl?raw';
+import starsV from './shaders/stars.vert.glsl?raw';
+import starsF from './shaders/stars.frag.glsl?raw';
+import lensV from './shaders/lens.vert.glsl?raw';
+import lensF from './shaders/lens.frag.glsl?raw';
+import noiseG from './shaders/noise.glsl?raw';
+const SHADERS = {
+    'points.vert.glsl': pointsV, 'points.frag.glsl': pointsF, 'stars.vert.glsl': starsV, 'stars.frag.glsl': starsF,
+    'lens.vert.glsl': lensV, 'lens.frag.glsl': lensF, 'noise.glsl': noiseG
+};
+const lerShader = async (nome) => SHADERS[nome];
 
 export const PADRAO = {
     densidade: 1,          // multiplicador das colunas da grade
@@ -40,7 +48,11 @@ export const PADRAO = {
 const cor = (hex) => new THREE.Color(hex);
 
 export class HeroScene {
-    constructor({ canvas, hero, config, params = {}, onPrimeiroQuadro, onInfo, reduzido = false }) {
+    constructor({ canvas, hero, config, params = {}, onPrimeiroQuadro, onInfo, reduzido = false, renderer = null, paleta = null, semEstrelas = false }) {
+        // Órbita: a cena pode desenhar num renderer compartilhado (um canvas só para o site)
+        this.rendererExterno = renderer;
+        this.paleta = paleta;
+        this.semEstrelas = semEstrelas;
         this.canvas = canvas;
         this.hero = hero;
         this.config = config;
@@ -81,18 +93,19 @@ export class HeroScene {
         if (this.p.erosao == null) this.p.erosao = this.info.recorte.sugestaoErosao;
 
         const mobile = window.matchMedia('(max-width: 767px)').matches;
-        this.renderer = new THREE.WebGLRenderer({
+        this.renderer = this.rendererExterno || new THREE.WebGLRenderer({
             canvas: this.canvas,
             antialias: false,
             alpha: false,
             powerPreference: 'high-performance'
         });
-        this.renderer.setClearColor(0x0b0a0c, 1);
+        if (!this.rendererExterno) this.renderer.setClearColor(0x0b0a0c, 1);
         this.dprMax = mobile ? 1.5 : 2;
         this.scene = new THREE.Scene();
         this.camera = new THREE.OrthographicCamera(0, 1, 0, 1, -1, 1);
 
         this._criarEstrelas(sv, sf);
+        if (this.semEstrelas) this.estrelas.visible = false;
         this._criarPontos(noise + nv, nf);
         this._criarLente(lv, lf);
         this.usarLenteColorida(this.p.lenteColorida);
@@ -107,6 +120,8 @@ export class HeroScene {
         if (!this.reduzido) this.lente.reiniciarPasseio();
 
         this._eventos();
+        // silhueta (alfa da foto) para o globo passar por trás do Caíque
+        this.silhueta = this.texturas.mono;
         this.onInfo(this.info);
         return this;
     }
@@ -165,7 +180,10 @@ export class HeroScene {
             uPointSize: { value: 1.8 }, uLensR: { value: 150 }, uLensAlpha: { value: 1 },
             uHalo: { value: 1 }, uBulge: { value: 6 },
             uLensPos: { value: new THREE.Vector2() }, uRect: { value: new THREE.Vector4() },
-            uInk: { value: cor('#F4F2EF') }, uPink: { value: cor('#FF4D6D') }, uRed: { value: cor('#FF2E3A') },
+            uInk: { value: cor(this.paleta ? this.paleta.papel : '#F4F2EF') },
+            uPink: { value: cor(this.paleta ? this.paleta.irisClaro : '#FF4D6D') },
+            uRed: { value: cor(this.paleta ? this.paleta.iris : '#FF2E3A') },
+            uSombra: { value: cor(this.paleta ? this.paleta.irisClaro : '#F4F2EF') },
             uOpacity: { value: 1 }
         };
         this.matPontos = new THREE.ShaderMaterial({
@@ -191,7 +209,9 @@ export class HeroScene {
             uMag: { value: 1.7 }, uBarrel: { value: 0.9 }, uCA: { value: 0.018 }, uIrid: { value: 1 },
             uGridW: { value: 1 }, uGridAmt: { value: 0.6 }, uAlpha: { value: 1 }, uTime: { value: 0 },
             uRot: { value: new THREE.Matrix3() },
-            uLine: { value: cor('#FF4D6D') }, uBg: { value: cor('#0B0A0C') }
+            uLine: { value: cor(this.paleta ? this.paleta.irisClaro : '#FF4D6D') },
+            uMeridiano: { value: cor(this.paleta ? this.paleta.latao : '#FF4D6D') },
+            uBg: { value: cor(this.paleta ? this.paleta.noite : '#0B0A0C') }
         };
         const m = new THREE.ShaderMaterial({
             vertexShader: vs, fragmentShader: fs, uniforms: this.uLente,
@@ -259,8 +279,10 @@ export class HeroScene {
         this.H = window.innerHeight;
         this.mobile = this.W < 768;
         this.dpr = Math.min(window.devicePixelRatio || 1, this.dprMax);
-        this.renderer.setPixelRatio(this.dpr);
-        this.renderer.setSize(this.W, this.H, false);
+        if (!this.rendererExterno) {
+            this.renderer.setPixelRatio(this.dpr);
+            this.renderer.setSize(this.W, this.H, false);
+        }
         this.camera.right = this.W;
         this.camera.bottom = this.H;
         this.camera.updateProjectionMatrix();
@@ -331,13 +353,14 @@ export class HeroScene {
 
         // pausa: hero fora da tela (só estrelas, a 30 fps) ou aba oculta (nada)
         new IntersectionObserver(([e]) => { this.visivel = e.isIntersecting; }, { rootMargin: '10% 0px' }).observe(this.hero);
-        document.addEventListener('visibilitychange', () => {
+        if (!this.rendererExterno) document.addEventListener('visibilitychange', () => {
             if (document.hidden) this.parar(); else this.iniciar();
         });
     }
 
     /* ---------- Loop ---------- */
     iniciar() {
+        if (this.rendererExterno) return;   // quem chama quadro() é o palco
         if (this.rodando) return;
         this.rodando = true;
         this._ult = performance.now();
