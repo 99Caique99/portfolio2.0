@@ -32,7 +32,8 @@ uniform float uZoom;
 uniform float uLock;
 uniform float uIntro;
 uniform vec4  uRings;       // externo, médio, interno, engrenagens
-uniform vec2  uHands;
+uniform vec3  uHands;      // horas, minutos, segundos (rad, 0 = 12h)
+uniform sampler2D uDial;    // mostrador (marcas, índices, números) desenhado em canvas
 uniform float uBlades;
 uniform float uMech;        // 0..1 quanto do mecanismo aparece
 uniform float uExposure;
@@ -143,41 +144,52 @@ vec3 irisMecanica(vec2 rel, float R, float wpx, vec2 lightDir, out float hole) {
     vec3 orig = photo(uIris.xy + rel);
 
     // sulcos entre os anéis (o mecanismo aparece pela separação)
-    float g1 = aa(abs(rn - r1) - 0.004, w * 1.5);
-    float g2 = aa(abs(rn - r2) - 0.004, w * 1.5);
-    float g3 = aa(abs(rn - r3) - 0.003, w * 1.5);
+    float g1 = aa(abs(rn - r1) - 0.007, w * 1.5);
+    float g2 = aa(abs(rn - r2) - 0.007, w * 1.5);
+    float g3 = aa(abs(rn - r3) - 0.005, w * 1.5);
     float groove = clamp(g1 + g2 + g3, 0.0, 1.0) * uMech;
-    c *= 1.0 - 0.55 * groove;
+    c *= 1.0 - 0.8 * groove;
+    // aro de latão polido entre o anel médio e o externo
+    float aro = aa(abs(rn - r2 - 0.012) - 0.004, w * 1.5);
     // fio de luz na borda de cada sulco (lado da luz)
     float lit = 0.5 + 0.5 * dot(normalize(rel + 1e-4), lightDir);
     float edge = aa(abs(rn - r1 - 0.009) - 0.0015, w * 1.5) + aa(abs(rn - r2 - 0.009) - 0.0015, w * 1.5);
-    c += lin(cIrisClaro) * 0.05 * edge * lit * uMech;
+    c += lin(cIrisClaro) * 0.12 * edge * (0.3 + lit) * uMech;
+    c = mix(c, mix(lin(cLatao), lin(cPapel), 0.2) * (0.25 + 0.6 * lit), aro * uMech);
 
     // janelas no anel médio com engrenagens (bem discretas, quase no escuro)
     float aM = ang - uRings.y * uMech;
-    float win = smoothstep(0.0, 0.06, cos(aM * 3.0) - 0.82) * aa(abs(rn - 0.62) - 0.075, w * 2.0) * uMech;
+    float win = smoothstep(0.0, 0.05, cos(aM * 3.0) - 0.55) * aa(abs(rn - 0.62) - 0.088, w * 2.0) * uMech;
     if (win > 0.0) {
         vec2 pg = vec2(sin(ang), -cos(ang)) * rn;
         float d = 1e3;
         for (int i = 0; i < 3; i++) {
             float fi = float(i);
-            float pa = fi * TAU / 3.0 + 0.3;
-            d = min(d, gear(pg, vec2(cos(pa), sin(pa)) * 0.62, 0.085, 14.0, uRings.w * (mod(fi, 2.0) < 0.5 ? 2.0 : -2.0) + fi));
+            // as engrenagens andam junto com as janelas do anel médio
+            float pa = uRings.y * uMech + fi * TAU / 3.0;
+            vec2 c1 = vec2(sin(pa + 0.06), -cos(pa + 0.06)) * 0.6;
+            vec2 c2 = vec2(sin(pa - 0.2), -cos(pa - 0.2)) * 0.67;
+            d = min(d, gear(pg, c1, 0.115, 18.0, uRings.w * (mod(fi, 2.0) < 0.5 ? 1.2 : -1.2) + fi));
+            d = min(d, gear(pg, c2, 0.06, 10.0, -uRings.w * 2.3 + fi));
         }
         float gm = aa(d, w * 1.5);
-        vec3 fundo = c * 0.12;
-        vec3 aco = mix(c * 0.5, lin(cPapel) * 0.08, 0.5) * (0.6 + 0.8 * lit);
-        c = mix(c, mix(fundo, aco, gm), win * 0.85);
+        vec3 fundo = lin(cNoite) * 0.6 + c * 0.08;
+        // aço escovado com brilho do lado da luz
+        vec3 aco = mix(mix(lin(cPapel), lin(cLatao), 0.35) * 0.08, mix(lin(cPapel), lin(cLatao), 0.35) * 0.34, lit) + lin(cIrisClaro) * 0.03;
+        c = mix(c, mix(fundo, aco, gm), win);
+        // borda da janela (chanfro)
+        c *= 1.0 - 0.5 * (1.0 - win) * smoothstep(0.0, 0.05, cos(aM * 3.0) - 0.45) * aa(abs(rn - 0.62) - 0.095, w * 2.0) * uMech;
     }
 
-    // anel de minutos: 60 marcas finas + 12 índices em latão, por baixo da córnea
-    float m = fract(ang / TAU * 60.0 + 0.5) - 0.5;
-    float tick = aa(abs(m) * TAU / 60.0 * rn - 0.0022, w * 1.4) * aa(abs(rn - 0.935) - 0.03, w * 1.4);
-    float h = fract(ang / TAU * 12.0 + 0.5) - 0.5;
-    float idx = aa(abs(h) * TAU / 12.0 * rn - 0.008, w * 1.4) * aa(abs(rn - 0.93) - 0.045, w * 1.4);
-    vec3 latao = mix(lin(cLatao), lin(cPapel), 0.25);
-    c = mix(c, lin(cPapel) * (0.16 + 0.5 * uLock) * (0.6 + 0.6 * lit), tick * 0.7 * uMech);
-    c = mix(c, latao * (0.22 + 0.5 * uLock) * (0.5 + 0.9 * lit), idx * 0.9 * uMech);
+    // mostrador: 60 marcas, 12 índices em latão e 12/3/6/9 (textura de canvas, nítida em qualquer zoom)
+    vec2 duv = rel / R * 0.5 + 0.5;
+    vec4 dial = texture2D(uDial, vec2(duv.x, 1.0 - duv.y));
+    vec3 latao = mix(lin(cLatao), lin(cPapel), 0.15);
+    vec3 dialC = lin(dial.rgb) * (0.55 + 0.75 * lit) * (1.0 + 0.9 * uLock);
+    // sombra fina do relevo das marcas
+    vec4 dialS = texture2D(uDial, vec2(duv.x - 0.004, 1.0 - duv.y + 0.005));
+    c *= 1.0 - 0.45 * dialS.a * uMech;
+    c = mix(c, dialC, dial.a * uMech);
 
     // diafragma no lugar da pupila
     float N = uBlades;
@@ -200,31 +212,89 @@ vec3 irisMecanica(vec2 rel, float R, float wpx, vec2 lightDir, out float hole) {
         c = mix(c, blade, inH * uMech + (1.0 - uMech) * smoothstep(0.27, 0.24, rn));
     }
     hole = aa(rn - poly, w * 3.0 + 0.006);
+    float sobre = 0.0;
 
-    // ponteiros (latão fosco) com sombra
-    float hand = 1e3, shadow = 1e3;
-    for (int i = 0; i < 2; i++) {
-        float ah = i == 0 ? uHands.x : uHands.y;
-        float len = i == 0 ? 0.64 : 0.84;
-        float wid = i == 0 ? 0.017 : 0.009;
-        vec2 dir = vec2(sin(ah), -cos(ah));          // em px da foto (y para baixo)
+    // ponteiros saindo do centro da pupila (horas, minutos e segundos), com cubo e sombra
+    float hand = 1e3, shadow = 1e3, sec = 1e3, secS = 1e3;
+    vec2 q = rel / R;
+    for (int i = 0; i < 3; i++) {
+        float ah = i == 0 ? uHands.x : (i == 1 ? uHands.y : uHands.z);
+        float len = i == 0 ? 0.56 : (i == 1 ? 0.84 : 0.9);
+        float tail = i == 2 ? 0.22 : 0.1;
+        float wid = i == 0 ? 0.026 : (i == 1 ? 0.017 : 0.0045);
+        vec2 dir = vec2(sin(ah), -cos(ah));
         vec2 nrm = vec2(-dir.y, dir.x);
-        vec2 q = rel / R;
-        float along = dot(q, dir);
-        float taper = wid * (1.0 - smoothstep(len - 0.12, len, along) * 0.8);
-        hand = min(hand, max(abs(dot(q, nrm)) - taper, max(0.33 - along, along - len)));
-        vec2 qs = q - vec2(0.01, 0.014);
-        float alongS = dot(qs, dir);
-        shadow = min(shadow, max(abs(dot(qs, nrm)) - taper, max(0.33 - alongS, alongS - len)));
+        for (int sdw = 0; sdw < 2; sdw++) {
+            vec2 qq = sdw == 0 ? q : q - vec2(0.014, 0.02);
+            float along = dot(qq, dir);
+            // lança: larga no meio, fina na ponta e na cauda
+            float taper = wid * (1.0 - smoothstep(len * 0.6, len, along) * 0.85) * (along < 0.0 ? 0.8 : 1.0);
+            float dh = max(abs(dot(qq, nrm)) - taper, max(-tail - along, along - len));
+            if (i == 2) dh = min(dh, length(qq + dir * (tail - 0.03)) - 0.022);  // contrapeso
+            if (i < 2) { if (sdw == 0) hand = min(hand, dh); else shadow = min(shadow, dh); }
+            else { if (sdw == 0) sec = dh; else secS = dh; }
+        }
     }
-    c *= 1.0 - 0.5 * aa(shadow, w * 5.0) * uMech;
-    vec3 brass = latao * (0.16 + 0.35 * pow(max(0.0, dot(normalize(rel + 1e-4), -lightDir)), 2.0)) * (1.0 + 0.8 * uLock);
-    c = mix(c, brass, aa(hand, w * 1.4) * uMech);
+    float hub = length(q) - 0.05;
+    shadow = min(shadow, min(secS, length(q - vec2(0.014, 0.02)) - 0.05));
+    c *= 1.0 - 0.55 * aa(shadow, w * 6.0) * uMech;
+    float sheen = pow(max(0.0, dot(normalize(rel + 1e-4), -lightDir)), 2.0);
+    vec3 brass = latao * (0.35 + 0.55 * sheen + 0.25 * lit) * (1.0 + 0.6 * uLock);
+    c = mix(c, brass, aa(hand, w * 1.2) * uMech);
+    c = mix(c, lin(cIrisClaro) * 0.85, aa(sec, w * 1.2) * uMech);
+    c = mix(c, latao * (0.5 + 0.6 * lit), aa(hub, w * 1.2) * uMech);
+    c = mix(c, lin(cIrisClaro) * 1.2, aa(length(q) - 0.016, w * 1.2) * uMech);
+    // os ponteiros ficam por cima da pupila (o "outro lado" só aparece entre eles)
+    sobre = max(max(aa(hand, w * 1.2), aa(sec, w * 1.2)), aa(hub, w * 1.2)) * uMech * (1.0 - uDilate);
+    hole *= 1.0 - sobre;
 
     // o reflexo da córnea da foto fica por cima de tudo (ele está na superfície)
     float hl = smoothstep(0.16, 0.42, luma(orig)) * step(0.28, rn);
     c = mix(c, max(c, orig), hl);
     return c;
+}
+
+// ---------- cílios nítidos por cima dos da foto (que estão fora de foco)
+// cada fio sai da borda da pálpebra, sobe curvando para fora e afina até a ponta.
+// X, Y em px no sistema da abertura (X ao longo dos cantos, Y para cima).
+float cilios(vec2 P, float halfLen, float blink, float wpx, bool superior, out float realce) {
+    realce = 0.0;
+    float N = superior ? 120.0 : 70.0;
+    float s0 = P.x / halfLen;
+    float acc = 0.0;
+    float di = 1.84 / N;
+    float baseI = floor((s0 + 0.92) / di);
+    for (int k = -9; k <= 9; k++) {
+        float i = baseI + float(k) - (superior ? sign(s0) * 3.0 : sign(s0) * 2.0);
+        if (i < 0.0 || i >= N) continue;
+        float h1 = hash(vec2(i, superior ? 11.0 : 29.0));
+        float h2 = hash(vec2(i, superior ? 5.0 : 41.0));
+        float h3 = hash(vec2(i, superior ? 17.0 : 3.0));
+        float si = -0.92 + (i + 0.5 + (h1 - 0.5) * 0.8) * di;
+        float bell = max(1.0 - si * si, 0.0);
+        float ys;
+        if (superior) ys = mix(lidCurve(si, uUpper), -lidCurve(si, uLower) + 1.5, blink) + 6.0;
+        else ys = -lidCurve(si, uLower) - 4.0;
+        vec2 root = vec2(si * halfLen, ys);
+        // inclinação para fora (mais nos cantos) + variação de cada fio
+        float tilt = si * (superior ? 0.75 : 0.6) + (h2 - 0.5) * 0.35;
+        vec2 dir = superior ? vec2(sin(tilt), cos(tilt)) : vec2(sin(tilt), -cos(tilt));
+        // pálpebra fechada: os cílios de cima apontam para baixo
+        if (superior) dir = normalize(vec2(dir.x, mix(dir.y, -0.55, blink)));
+        vec2 nrm = vec2(dir.y, -dir.x) * sign(si + 1e-3) * (superior ? 1.0 : -1.0);
+        float L = (superior ? mix(95.0, 185.0, h3) : mix(35.0, 85.0, h3)) * (0.35 + 0.65 * bell);
+        float curv = (superior ? 0.42 : 0.18) * (0.6 + 0.8 * h1);
+        vec2 v = P - root;
+        float t = clamp(dot(v, dir) / L, 0.0, 1.0);
+        vec2 pt = root + dir * t * L + nrm * curv * t * t * L;
+        float d = length(P - pt);
+        float th = mix(superior ? 3.4 : 2.2, 0.5, pow(t, 0.8)) * (0.75 + 0.5 * h2);
+        float a = aa(d - th, wpx * 1.1 + 0.6) * (superior ? 1.0 : 0.75) * smoothstep(1.0, 0.0, t * 0.15);
+        acc = max(acc, a);
+        // brilho fino ao longo do fio (o cabelo reflete a janela)
+        realce = max(realce, a * smoothstep(0.2, 0.6, t) * (1.0 - t) * h1);
+    }
+    return acc;
 }
 
 // pontos dentro da pupila que se afastam durante a travessia
@@ -327,6 +397,19 @@ void main() {
         col *= (0.85 + 0.15 * sin(k * PI)) * mix(0.75, 1.0, smoothstep(0.0, 0.25, k));
     } else if (eyeVis && drop > 0.01) {
         col *= mix(0.4, 1.0, smoothstep(0.0, uLidBand * 0.6, upB - sh.y));
+    }
+
+    // ---------- cílios (de cima acompanham o piscar)
+    {
+        vec2 P = vec2(sh.x * halfLen, sh.y);
+        float realce;
+        float ciU = 0.0, ciL = 0.0;
+        if (abs(sh.x) < 1.08 && sh.y > upB - 60.0 && sh.y < up + 260.0) ciU = cilios(P, halfLen, blink, wpx, true, realce);
+        float realceL;
+        if (abs(sh.x) < 1.0 && sh.y < lo + 30.0 && sh.y > lo - 110.0) ciL = cilios(P, halfLen, blink, wpx, false, realceL);
+        vec3 fio = vec3(0.016, 0.011, 0.009);
+        col = mix(col, fio + vec3(0.06, 0.05, 0.045) * realce, ciU * 0.92 * (1.0 - zoomE));
+        col = mix(col, fio * 1.6, ciL * 0.7 * (1.0 - zoomE));
     }
 
     // ---------- pele além do recorte da foto

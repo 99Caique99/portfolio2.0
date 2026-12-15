@@ -69,7 +69,8 @@ export class Eye {
             uLock: { value: 0 },
             uIntro: { value: reduzido ? 1 : 0 },
             uRings: { value: new THREE.Vector4() },
-            uHands: { value: new THREE.Vector2() },
+            uHands: { value: new THREE.Vector3() },
+            uDial: { value: Eye.mostrador(paleta) },
             uBlades: { value: this.p.laminas },
             uExposure: { value: this.p.exposicao },
             uGrain: { value: this.p.grao },
@@ -291,7 +292,54 @@ export class Eye {
         u.uRings.value.set(r.ext, r.med, r.int, r.eng);
         // ponteiros: horas e minutos (ângulo de relógio, 0 = 12h)
         const h = this._hora;
-        u.uHands.value.set(((h.h % 12) + h.m / 60) / 12 * TAU, (h.m + h.s / 60) / 60 * TAU);
+        // segundos varrendo suave (como um relógio automático), com os ms do relógio de verdade
+        const ms = agora ? agora.getMilliseconds() / 1000 : 0;
+        u.uHands.value.set(((h.h % 12) + h.m / 60) / 12 * TAU, (h.m + (h.s + ms) / 60) / 60 * TAU, (h.s + ms) / 60 * TAU);
+    }
+
+    // Mostrador desenhado uma vez num canvas: marcas, índices e números ficam nítidos
+    static mostrador(paleta) {
+        const S = 1024, c = S / 2;
+        const cv = document.createElement('canvas');
+        cv.width = cv.height = S;
+        const g = cv.getContext('2d');
+        g.translate(c, c);
+        const R = c;
+        g.strokeStyle = paleta.papel;
+        g.globalAlpha = 0.55;
+        g.lineWidth = 2;
+        for (const r of [0.985, 0.865]) { g.beginPath(); g.arc(0, 0, R * r, 0, TAU); g.stroke(); }
+        g.globalAlpha = 1;
+        for (let i = 0; i < 60; i++) {
+            const a = (i / 60) * TAU;
+            g.save();
+            g.rotate(a);
+            if (i % 5 === 0) {
+                // índice em latão: bastão com chanfro
+                g.fillStyle = paleta.latao;
+                g.fillRect(-7, -R * 0.975, 14, R * 0.1);
+                g.fillStyle = 'rgba(255,255,255,.35)';
+                g.fillRect(-7, -R * 0.975, 4, R * 0.1);
+            } else {
+                g.fillStyle = paleta.papel;
+                g.globalAlpha = 0.85;
+                g.fillRect(-1.6, -R * 0.965, 3.2, R * 0.065);
+                g.globalAlpha = 1;
+            }
+            g.restore();
+        }
+        g.fillStyle = paleta.papel;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.font = `500 ${Math.round(S * 0.052)}px "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace`;
+        [['12', 0], ['3', 1], ['6', 2], ['9', 3]].forEach(([t, k]) => {
+            const a = k * Math.PI / 2;
+            g.fillText(t, Math.sin(a) * R * 0.775, -Math.cos(a) * R * 0.775);
+        });
+        const tex = new THREE.CanvasTexture(cv);
+        tex.colorSpace = THREE.NoColorSpace;
+        tex.anisotropy = 4;
+        return tex;
     }
 
     dispose() {

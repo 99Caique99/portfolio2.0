@@ -24,14 +24,10 @@
             <p class="abertura__hora mono"><span class="abertura__rotulo">Brasília</span> <time data-hora>--:--</time></p>
         </header>
 
-        <div class="abertura__base">
-            <div class="abertura__progresso" role="progressbar" aria-label="Carregando o site" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progresso>
-                <span class="mono" data-pct>000</span><span class="mono abertura__pct">%</span>
-            </div>
-            <button class="abertura__entrar" type="button" data-entrar hidden>Entrar</button>
-        </div>
+        <!-- progresso só para leitores de tela (na tela, quem mostra o carregamento é a pupila) -->
+        <div class="sr-only" role="progressbar" aria-label="Carregando o site" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progresso></div>
 
-        <button class="abertura__pular mono" type="button" data-pular>Pular abertura</button>
+        <button class="abertura__pular" type="button" data-pular>Pular animação <span aria-hidden="true">→</span></button>
         <p class="sr-only" aria-live="polite" data-anuncio></p>
     </div>
 

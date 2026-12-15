@@ -27,9 +27,7 @@ const ui = {
     abertura: $('[data-abertura]'),
     canvas: $('[data-palco]'),
     hora: $('[data-hora]'),
-    pct: $('[data-pct]'),
     barra: $('[data-progresso]'),
-    entrar: $('[data-entrar]'),
     pular: $('[data-pular]'),
     anuncio: $('[data-anuncio]'),
     depois: $('[data-depois]'),
@@ -114,7 +112,6 @@ function iniciar() {
     let ultimoAnuncio = -1;
     function atualizarUI() {
         const v = Math.round((olho ? olho.progresso : 0) * 100);
-        ui.pct.textContent = String(v).padStart(3, '0');
         ui.barra.setAttribute('aria-valuenow', String(v));
         const marco = Math.floor(v / 25) * 25;
         if (marco !== ultimoAnuncio) { ultimoAnuncio = marco; ui.anuncio.textContent = `Carregando ${marco}%`; }
@@ -123,7 +120,6 @@ function iniciar() {
 
     let autoEntrar = null;
     const aoTravar = () => {
-        ui.entrar.hidden = false;
         ui.anuncio.textContent = 'Pronto. Entrando no site.';
         // sem clique, entra sozinho logo depois do travamento (a abertura não segura o conteúdo)
         if (!CAPTURA) autoEntrar = setTimeout(() => entrar(), 900);
@@ -133,7 +129,6 @@ function iniciar() {
         ui.abertura.classList.add('saindo');
         if (olho) olho.entrar();
     }
-    ui.entrar.addEventListener('click', entrar);
     ui.pular.addEventListener('click', () => {
         clearTimeout(autoEntrar);
         sessao.gravar(CHAVE, '1');
