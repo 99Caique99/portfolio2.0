@@ -68,3 +68,28 @@ export const HERO = {
         desktop: { x: 0.4, y: -0.1, w: 0.66 }
     }
 };
+
+/* Órbita: parâmetros dos efeitos (o painel ?debug edita uma cópia destes valores) */
+export const ORBITA = {
+    paleta: {
+        noite: '#0A0B0F', grafite: '#15171D', papel: '#ECE8E1', nevoa: '#8A8F9C',
+        iris: '#3D7BFF', irisClaro: '#9CC2FF', latao: '#C8A46A'
+    },
+    olho: {
+        fusoHorario: 'America/Sao_Paulo', // ponteiros na hora de Brasília
+        seguir: 0.08,          // lerp do olhar atrás do cursor (por quadro a 60 fps)
+        alcance: [0.30, 0.20], // giro máximo do olho (yaw, pitch) em rad
+        saccadeIntervalo: [2, 4],
+        saccadeAmplitude: 0.035,
+        piscarIntervalo: [3.5, 7],
+        piscarDuracao: 0.17,
+        laminas: 7,            // lâminas do diafragma
+        voltaAnelExterno: 90,  // segundos por volta (sentido horário)
+        voltaAnelMedio: 40,    // (anti-horário)
+        exposicao: 1.15,
+        grao: 0.018,
+        duracaoMinima: 2.4,    // s: a pupila nunca abre mais rápido que isso
+        limite: 4,             // s: a abertura nunca segura o conteúdo além disso
+        travessia: 1.4         // s: pupila cobre a tela e a câmera atravessa
+    }
+};

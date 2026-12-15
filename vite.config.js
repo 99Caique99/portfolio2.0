@@ -1,0 +1,17 @@
+import { defineConfig } from 'vite';
+import { resolve } from 'node:path';
+
+// Build estático para o Netlify. Cada página vira uma entrada.
+export default defineConfig({
+    base: './',
+    build: {
+        outDir: 'dist',
+        target: 'es2020',
+        rollupOptions: {
+            input: {
+                olho: resolve(import.meta.dirname, 'prototype/eye-clock.html')
+            }
+        }
+    },
+    server: { host: true }
+});

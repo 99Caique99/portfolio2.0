@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Protótipo: olho-relógio | Órbita</title>
+    <meta name="theme-color" content="#0A0B0F">
+    <meta name="robots" content="noindex">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="./eye-clock.css">
+</head>
+<body>
+    <div class="abertura" data-abertura>
+        <canvas class="abertura__palco" aria-hidden="true" data-palco></canvas>
+
+        <!-- reserva sem WebGL2 / sem JS: o mesmo olho em imagem estática -->
+        <noscript><p class="abertura__aviso">A abertura precisa de JavaScript. <a href="../index.html">Ir para o site</a></p></noscript>
+
+        <header class="abertura__topo">
+            <span class="abertura__marca">caíque<span>.</span></span>
+            <p class="abertura__hora mono"><span class="abertura__rotulo">Brasília</span> <time data-hora>--:--</time></p>
+        </header>
+
+        <div class="abertura__base">
+            <div class="abertura__progresso" role="progressbar" aria-label="Carregando o site" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progresso>
+                <span class="mono" data-pct>000</span><span class="mono abertura__pct">%</span>
+            </div>
+            <button class="abertura__entrar" type="button" data-entrar hidden>Entrar</button>
+        </div>
+
+        <button class="abertura__pular mono" type="button" data-pular>Pular abertura</button>
+        <p class="sr-only" aria-live="polite" data-anuncio></p>
+    </div>
+
+    <!-- depois da travessia: aqui entra o globo (etapa 2) -->
+    <main class="depois" id="conteudo" data-depois hidden>
+        <p class="mono depois__rotulo">Etapa 2</p>
+        <h1 class="depois__titulo">Aqui a câmera chega ao globo.</h1>
+        <p class="depois__texto">Este protótipo cobre só a abertura. O globo e o hero entram na próxima parada.</p>
+        <button class="abertura__entrar" type="button" data-rever>Ver a abertura de novo</button>
+    </main>
+
+    <script type="module" src="./eye-clock.js"></script>
+</body>
+</html>
