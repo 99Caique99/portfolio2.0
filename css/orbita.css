@@ -50,7 +50,6 @@ body.com-abertura { overflow: hidden; }
 .sem-webgl .hero { cursor: auto; }
 
 /* ---------- Sobre: a foto do Caíque, colorida, com o globo de fundo ---------- */
-.sobre__foto img { filter: drop-shadow(0 0 32px rgba(61, 123, 255, .22)); }
 @media (min-width: 900px) { .sobre__foto { order: 2; } }
 
 /* ---------- sem WebGL2: globo em imagem estática ---------- */

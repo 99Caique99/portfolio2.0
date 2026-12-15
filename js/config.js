@@ -16,19 +16,19 @@ export const LINKS = {
 export const SERVICOS = [
     {
         id: 'landing', numero: '01', categoria: 'Lançar', titulo: 'Landing page',
-        descricao: 'Uma página feita para converter: estrutura, texto, design e código, no ar e pronta para receber clientes.',
+        descricao: 'Uma página só, com o que o cliente precisa saber e um jeito fácil de falar com você.',
         aPartirDe: null, prazo: null,
         captura: 'https://i.ibb.co/HT0hfPRK/Captura-de-tela-2026-03-28-212042.png'
     },
     {
         id: 'institucional', numero: '02', categoria: 'Construir', titulo: 'Site institucional',
-        descricao: 'Algumas páginas para apresentar o seu negócio com clareza, aparecer no Google e passar confiança.',
+        descricao: 'Algumas páginas para apresentar o negócio, os serviços e o contato, montadas para aparecer no Google.',
         aPartirDe: null, prazo: null,
         captura: 'https://i.ibb.co/mV9h6fqc/Captura-de-tela-2026-03-28-210550.png'
     },
     {
         id: 'portfolio', numero: '03', categoria: 'Mostrar', titulo: 'Portfólio',
-        descricao: 'Um lugar para o seu trabalho brilhar: galeria rápida, leve e com cara de você.',
+        descricao: 'Uma galeria para mostrar o seu trabalho, leve para abrir no celular.',
         aPartirDe: null, prazo: null,
         captura: 'https://i.ibb.co/B5HNGsWr/Captura-de-tela-2026-03-28-211221.png'
     }

@@ -5,7 +5,6 @@ import { SERVICOS } from '../config.js';
 
 const CHAVE = 'briefing-caique';
 const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
-const SETA = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg>';
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function lerBriefing() {
@@ -45,11 +44,8 @@ export function initServicos({ reduzido }) {
                 : '<strong>Sob consulta</strong>'}${s.prazo ? ` · ${esc(s.prazo)}` : ''}</p>
             <div class="cartao__acoes">
                 <button class="botao botao--escuro" type="button" aria-pressed="false" data-adicionar="${esc(s.id)}">
-                    <span class="botao__texto" data-rotulo>+ Adicionar ao briefing</span>
+                    <span class="botao__texto" data-rotulo>Incluir no pedido</span>
                 </button>
-                <a class="botao botao--claro" href="#contato" data-saiba="${esc(s.id)}">
-                    <span class="botao__texto">Saiba mais</span><span class="botao__seta" aria-hidden="true">${SETA}</span>
-                </a>
             </div>
         </article>`).join('');
 
@@ -128,18 +124,18 @@ export function initServicos({ reduzido }) {
         carrossel.querySelectorAll('[data-adicionar]').forEach((b) => {
             const sim = ids.includes(b.dataset.adicionar);
             b.setAttribute('aria-pressed', String(sim));
-            b.querySelector('[data-rotulo]').textContent = sim ? '✓ No briefing' : '+ Adicionar ao briefing';
+            b.querySelector('[data-rotulo]').textContent = sim ? '✓ No pedido' : 'Incluir no pedido';
         });
         const r = resumoBriefing(ids);
         estimador.hidden = !r;
         if (r) {
             const n = r.itens.length;
-            texto.innerHTML = `Seu briefing: <strong>${n} ${n === 1 ? 'serviço' : 'serviços'}</strong> · ${r.total != null ? moeda.format(r.total) : 'Sob consulta'}`;
+            texto.innerHTML = `No pedido: <strong>${n} ${n === 1 ? 'serviço' : 'serviços'}</strong> · ${r.total != null ? moeda.format(r.total) : 'Sob consulta'}`;
         }
         if (resumoForm) {
             resumoForm.hidden = !r;
             if (r) {
-                resumoForm.innerHTML = `Seu briefing: <strong>${r.itens.map((s) => esc(s.titulo)).join(', ')}</strong>${r.total != null ? ` · a partir de ${moeda.format(r.total)}` : ''}. Comente os detalhes quando eu entrar em contato. <button type="button" data-limpar>Limpar</button>`;
+                resumoForm.innerHTML = `No pedido: <strong>${r.itens.map((s) => esc(s.titulo)).join(', ')}</strong>${r.total != null ? ` · a partir de ${moeda.format(r.total)}` : ''}. Os detalhes a gente vê na conversa. <button type="button" data-limpar>Limpar</button>`;
                 resumoForm.querySelector('[data-limpar]').addEventListener('click', () => { salvar([]); render(); });
             }
         }

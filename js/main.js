@@ -109,7 +109,6 @@ async function iniciar() {
         // visibilidade do globo de fundo em cada trecho do site
         fundos: [
             { alvo: '#inicio', visivel: 1 },
-            { alvo: '.manifesto', visivel: 0.7 },
             { alvo: '#projetos', visivel: 0.35 },
             { alvo: '#servicos', visivel: 0.2 },
             { alvo: '#metodo', visivel: 0.35 },

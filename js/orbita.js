@@ -11,7 +11,6 @@ import { ORBITA } from './config.js';
 import { Eye } from './scene/Eye.js';
 import { Globe } from './scene/Globe.js';
 import { Palco } from './scene/Renderer.js';
-import { mascararLinhas, prepararGlitch } from './hero/titulo.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -37,20 +36,18 @@ const pularAbertura = reduzido || (sessao.ler(CHAVE) && !q.has('intro') && !CAPT
 /* Hero: só o texto e o globo (a foto mora na seção Sobre). O texto tem entrada e
    saída com GSAP. */
 function montarHero() {
-    const titulo = ui.hero.querySelector('[data-glitch]');
+    const titulo = ui.hero.querySelector('[data-titulo]');
     const entram = [...ui.hero.querySelectorAll('[data-entra]')];
     const marcar = () => ui.nav.classList.toggle('nav--solida', scrollY > 40);
     marcar();
     addEventListener('scroll', marcar, { passive: true });
-    const linhas = mascararLinhas(titulo);
-    const [vermelho, ciano] = prepararGlitch(titulo);
     const hero = { intro: null };
     if (reduzido) return hero;
 
-    gsap.set([...linhas, ...entram], { autoAlpha: 0 });
+    gsap.set([titulo, ...entram], { autoAlpha: 0 });
     hero.intro = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } })
         .to(entram[0], { autoAlpha: 1, y: 0, duration: 0.9, startAt: { y: 16 } }, 0.2)
-        .to(linhas, { autoAlpha: 1, yPercent: 0, duration: 1.1, stagger: 0.08, startAt: { yPercent: 110 } }, 0.3)
+        .to(titulo, { autoAlpha: 1, y: 0, duration: 1.1, startAt: { y: 16 } }, 0.3)
         .to(entram.slice(1), { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.08, startAt: { y: 16 } }, 0.65);
 
     // a foto do Sobre sobe e aparece quando a seção entra
@@ -59,14 +56,12 @@ function montarHero() {
         scrollTrigger: { trigger: ui.foto, start: 'top 85%', toggleActions: 'play none none reverse' }
     });
 
-    // saída por scroll (reversível): o texto sobe e some, glitch rápido no título
+    // saída por scroll (reversível): o texto sobe e some
     gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: { trigger: ui.hero, start: 'top top', end: 'bottom 20%', scrub: celular ? true : 0.6 }
     })
-        .to(ui.texto, { yPercent: -15, autoAlpha: 0, duration: 0.5 }, 0.1)
-        .to(vermelho, { keyframes: [{ x: 6, opacity: 0.85 }, { x: -3, opacity: 0.25 }, { x: 5, opacity: 0.9 }, { x: 0, opacity: 0 }], ease: 'steps(3)', duration: 0.2 }, 0.05)
-        .to(ciano, { keyframes: [{ x: -6, opacity: 0.6 }, { x: 3, opacity: 0.2 }, { x: -5, opacity: 0.7 }, { x: 0, opacity: 0 }], ease: 'steps(3)', duration: 0.2 }, 0.05);
+        .to(ui.texto, { yPercent: -15, autoAlpha: 0, duration: 0.5 }, 0.1);
     return hero;
 }
 

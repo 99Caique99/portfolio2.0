@@ -34,17 +34,8 @@ h1, h2, h3, p { margin: 0; }
     border-radius: 4px;
 }
 
-/* Destaque: a mesma sans, com o gradiente íris (sem serifa itálica) */
-.destaque {
-    font-family: var(--sans);
-    font-style: normal;
-    font-weight: inherit;
-    background: var(--grad);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    padding-right: .06em;
-}
+/* Destaque: hoje só herda (sem gradiente) */
+.destaque { font: inherit; color: inherit; }
 
 /* Canvas WebGL fixa atrás do site */
 .palco {
@@ -54,37 +45,24 @@ h1, h2, h3, p { margin: 0; }
     pointer-events: none;
 }
 
-/* Botões */
+/* Botões: retângulo sólido, sem brilho nem seta dividida */
 .botao {
-    --altura: 48px;
-    display: inline-flex; align-items: stretch;
-    height: var(--altura);
-    border-radius: var(--r-sm);
-    font-weight: 600; font-size: .95rem; letter-spacing: -.005em;
-    overflow: hidden;
-    transition: background-position .6s var(--ease);
+    --altura: 46px;
+    display: inline-flex; align-items: center;
+    height: var(--altura); padding: 0 20px;
+    border-radius: 6px; border: 1px solid transparent;
+    font-weight: 500; font-size: .95rem;
+    transition: background-color .25s, color .25s, border-color .25s;
 }
-.botao__texto { display: flex; align-items: center; padding: 0 18px; }
-.botao__seta {
-    display: grid; place-items: center;
-    width: var(--altura);
-    border-left: 1px solid rgba(255, 255, 255, .25);
-}
-.botao__seta svg { width: 16px; height: 16px; transition: transform .5s var(--ease); }
-.botao:hover .botao__seta svg, .botao:focus-visible .botao__seta svg { transform: translate(3px, -3px); }
-
-.botao--primario {
-    background: linear-gradient(90deg, var(--iris-claro), #C7DBFF, var(--iris-claro));
-    background-size: 200% 100%;
-    background-position: 0 0;
-    color: var(--noite);
-    box-shadow: 0 10px 30px -10px rgba(61, 123, 255, .65);
-}
-.botao--primario .botao__seta { border-left-color: rgba(10, 11, 15, .16); }
-.botao--primario:hover, .botao--primario:focus-visible { background-position: 100% 0; }
-
-.botao--secundario { background: var(--papel); color: var(--noite); }
-.botao--secundario .botao__seta { border-left-color: rgba(0, 0, 0, .14); }
+.botao__texto { display: contents; }
+.botao__seta { display: none; }
+.botao--primario { background: var(--papel); color: var(--noite); }
+.botao--primario:hover, .botao--primario:focus-visible { background: #fff; }
+.botao--secundario, .botao--claro { background: transparent; color: var(--text); border-color: rgba(236, 232, 225, .3); }
+.botao--escuro { background: transparent; color: var(--text); border-color: rgba(236, 232, 225, .22); }
+.botao--escuro:hover, .botao--secundario:hover { border-color: var(--text); }
+.link-simples { color: var(--text); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(236, 232, 225, .4); min-height: 44px; display: inline-flex; align-items: center; }
+.link-simples:hover { text-decoration-color: currentColor; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
