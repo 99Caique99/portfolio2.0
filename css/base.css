@@ -67,3 +67,6 @@ h1, h2, h3, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 }
+
+/* o <main> recebe foco pelo link "Pular para o conteúdo"; não desenhar contorno nele */
+main:focus, main:focus-visible { outline: none; }
