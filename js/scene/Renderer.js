@@ -31,7 +31,6 @@ export class Palco {
         this.olho = null;
         this.globo = null;
         this.hero = null;
-        this.camadas = [];   // camadas extras desenhadas depois do globo (ex.: a faixa da vitrine)
         // valores animados (GSAP ou scroll)
         this.v = { chegada: 0, fundo: 0, fadeOlho: 0, visivel: 1 };
         this.visivel = true;
@@ -123,7 +122,6 @@ export class Palco {
             if (this.mouse) this.globo.apontar(this.mouse.x, this.mouse.y, this.camGlobo);
             else this.globo.soltar();
             r.render(this.cenaGlobo, this.camGlobo);
-            for (const c of this.camadas) c.quadro(r, { W: this.W, H: this.H, dpr: this.dpr, tempo: this._tempo });
             if (this.aoMarcador) this.aoMarcador(this.globo.projetarMarcador(this.camGlobo, this.W, this.H));
         }
         if (this.olho && (this.estado === 'intro' || this.v.fadeOlho < 1)) {

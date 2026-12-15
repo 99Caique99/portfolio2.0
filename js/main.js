@@ -5,7 +5,6 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger.js';
 import { LINKS } from './config.js';
 import { montarOrbita } from './orbita.js';
-import { initVitrine } from './sections/vitrine.js';
 import { initProjetos } from './sections/projetos.js';
 import { initServicos } from './sections/servicos.js';
 import { initFaixa, initManifesto, initSobre, initScores, initDepoimentos, initRodape } from './sections/secoes.js';
@@ -112,7 +111,6 @@ async function iniciar() {
             { alvo: '#inicio', visivel: 1 },
             { alvo: '.manifesto', visivel: 0.7 },
             { alvo: '#projetos', visivel: 0.35 },
-            { alvo: '#vitrine', visivel: 0.15 },
             { alvo: '#servicos', visivel: 0.2 },
             { alvo: '#metodo', visivel: 0.35 },
             { alvo: '#sobre', visivel: 1 },
@@ -121,7 +119,7 @@ async function iniciar() {
         ]
     });
     ctx.orbita = orbita;
-    for (const init of [initFaixa, initManifesto, initProjetos, initVitrine, initServicos, initScores, initSobre, initDepoimentos, initRodape]) {
+    for (const init of [initFaixa, initManifesto, initProjetos, initServicos, initScores, initSobre, initDepoimentos, initRodape]) {
         try { init(ctx); } catch (e) { console.error('[secao]', init.name, e); }
     }
     window.__site = await orbita;
