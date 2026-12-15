@@ -2,7 +2,7 @@
    Palco: um renderer, um requestAnimationFrame (ticker do GSAP), uma máquina de estados.
      intro (olho-relógio) -> chegada (a câmera vem de longe até o globo) -> hero -> fundo
    Cada estado decide o que desenha. O globo fica na origem; o enquadramento e o scroll
-   movem só a câmera. O hero (foto em dithering + lente) desenha por cima, no mesmo canvas.
+   movem só a câmera. A foto do hero é uma <img> comum por cima do canvas.
    ========================================================================== */
 import * as THREE from 'three';
 import { gsap } from 'gsap';
@@ -63,10 +63,9 @@ export class Palco {
         globo.adicionarEm(this.cenaGlobo);
         this.medir();
     }
-    usarHero(hero) {
-        this.hero = hero;
-        if (this.globo && hero.silhueta) this.globo.usarSilhueta(hero.silhueta);
-    }
+    /* cursor em NDC (ou null quando sai da tela) para o toque no globo */
+    apontar(x, y) { this.mouse = x == null ? null : { x, y }; }
+
 
     /* câmera: enquadra o globo (raio 1 na origem) num centro e raio dados em px */
     _enquadrar() {
@@ -116,16 +115,13 @@ export class Palco {
         r.clear();
         const mostraGlobo = this.estado !== 'intro' && this.globo;
         if (mostraGlobo) {
-            this.globo.update(dt, { velocidade: lerp(1, 0.5, this.v.fundo) });
-            if (this.hero && this.globo.uPontos.uSilhueta.value) {
-                // o recorte acompanha a foto (com o parallax) e some quando ela se dissolve
-                const q = this.hero.rectAtual || this.hero.rect;
-                this.globo.uPontos.uRect.value.set(q.x, q.y, q.w, q.h);
-                this.globo.uPontos.uUsaSilhueta.value = 1 - Math.max(this.hero.estado.progresso, this.hero.estado.entrada);
-            }
+            this.globo.update(dt, { velocidade: lerp(1, 0.5, this.v.fundo), data });
+            // montagem: os pontos chegam espalhados e se juntam no fim da chegada
+            this.globo.uMontagem.value = clamp01((this.v.chegada - 0.35) / 0.65);
             this._enquadrar();
+            if (this.mouse) this.globo.apontar(this.mouse.x, this.mouse.y, this.camGlobo);
+            else this.globo.soltar();
             r.render(this.cenaGlobo, this.camGlobo);
-            if (this.hero) this.hero.quadro(dt, this._tempo);
             if (this.aoMarcador) this.aoMarcador(this.globo.projetarMarcador(this.camGlobo, this.W, this.H));
         }
         if (this.olho && (this.estado === 'intro' || this.v.fadeOlho < 1)) {

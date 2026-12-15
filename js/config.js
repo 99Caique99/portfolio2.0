@@ -93,19 +93,24 @@ export const ORBITA = {
         travessia: 1.7         // s: pupila cobre a tela e a câmera atravessa
     },
     globo: {
-        pontos: 42000,          // pontos da esfera de Fibonacci (só os de terra ficam)
-        pontosCelular: 22000,
-        tamanhoPonto: 0.0095,   // diâmetro em unidades do globo (raio 1)
+        pontos: 60000,          // pontos da esfera de Fibonacci (terra + 1/3 do oceano)
+        pontosCelular: 30000,
+        tamanhoPonto: 0.0082,   // diâmetro em unidades do globo (raio 1)
         inclinacao: -18,        // eixo (graus)
         voltaSegundos: 75,      // 1 volta a cada 75 s
         inercia: 2.4,           // quanto o arraste demora para parar
         arrasteSensibilidade: 0.012,
         giroInicial: 28,        // Brasília começa 28° à esquerda do centro e cruza a frente
         marco: { nome: 'Brasília', lat: -15.79, lon: -47.88 },
-        orbita: { raio: 1.48, inclinacao: [74, -16], voltaSegundos: 22, satelite: 0.034 },
+        orbitas: [
+            { raio: 1.42, inclinacao: [74, -16], voltaSegundos: 22, satelite: 0.034, cor: 'latao' },
+            { raio: 1.72, inclinacao: [100, 22, 0.4], voltaSegundos: 38, satelite: 0.022, cor: 'irisClaro', tracejado: true, sentido: -1, fase: 2 }
+        ],
+        // arcos de Brasília (decorativos): Lisboa, Nova York, Cidade do México, Buenos Aires, Luanda, Londres, Tóquio
+        arcos: [[38.7, -9.1], [40.7, -74.0], [19.4, -99.1], [-34.6, -58.4], [-8.8, 13.2], [51.5, -0.1], [35.7, 139.7]],
         // enquadramento (centro em fração da tela, raio em fração da altura)
-        hero: { desktop: { x: 0.64, y: 0.46, r: 0.33 }, celular: { x: 0.3, y: 0.26, r: 0.4 } },
-        fundo: { desktop: { x: 0.74, y: 0.5, r: 0.24, alpha: 0.32 }, celular: { x: 0.62, y: 0.42, r: 0.3, alpha: 0.26 } },
+        hero: { desktop: { x: 0.7, y: 0.5, r: 0.44 }, celular: { x: 0.5, y: 0.3, r: 0.56 } },
+        fundo: { desktop: { x: 0.74, y: 0.52, r: 0.34, alpha: 0.38 }, celular: { x: 0.6, y: 0.42, r: 0.42, alpha: 0.3 } },
         chegada: 1.8            // s: a câmera chega de longe depois da pupila
     },
     // Foto real do olho (enviada pelo Caíque em 03/12/2026; origem/licença: ver assets/CREDITOS.md).

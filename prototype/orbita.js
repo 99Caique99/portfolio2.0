@@ -6,11 +6,11 @@
 import * as THREE from 'three';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger.js';
-import { ORBITA, HERO } from '../js/config.js';
+import { ORBITA } from '../js/config.js';
 import { Eye } from '../js/scene/Eye.js';
 import { Globe } from '../js/scene/Globe.js';
 import { Palco } from '../js/scene/Renderer.js';
-import { montarHero } from '../js/hero/hero.js';
+import { mascararLinhas, prepararGlitch } from '../js/hero/titulo.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -28,7 +28,8 @@ const $ = (s) => document.querySelector(s);
 const ui = {
     abertura: $('[data-abertura]'), hora: $('[data-hora]'), barra: $('[data-progresso]'),
     pular: $('[data-pular]'), anuncio: $('[data-anuncio]'),
-    marco: $('[data-marco]'), marcoHora: $('[data-marco-hora]'), hero: $('[data-hero]')
+    marco: $('[data-marco]'), marcoHora: $('[data-marco-hora]'), hero: $('[data-hero]'),
+    foto: $('[data-hero-foto]'), texto: $('[data-hero-texto]'), nav: $('[data-nav]')
 };
 const pularAbertura = reduzido || (sessao.ler(CHAVE) && !q.has('intro') && !CAPTURA);
 
@@ -40,6 +41,39 @@ if (!gl2) {
     document.documentElement.classList.add('sem-webgl');
 } else {
     iniciar();
+}
+
+/* Hero: a foto aparece como ela é (colorida, sem pontos nem lente). Só o texto e a
+   foto têm entrada e saída com GSAP; o globo fica atrás da foto, como um halo. */
+function montarHeroFoto() {
+    const titulo = ui.hero.querySelector('[data-glitch]');
+    const entram = [...ui.hero.querySelectorAll('[data-entra]')];
+    const marcar = () => ui.nav.classList.toggle('nav--solida', scrollY > 40);
+    marcar();
+    addEventListener('scroll', marcar, { passive: true });
+    const linhas = mascararLinhas(titulo);
+    const [vermelho, ciano] = prepararGlitch(titulo);
+    const hero = { intro: null };
+    if (reduzido) return hero;
+
+    gsap.set([...linhas, ...entram], { autoAlpha: 0 });
+    gsap.set(ui.foto, { autoAlpha: 0, y: 40, scale: 1.04, transformOrigin: '50% 100%' });
+    hero.intro = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } })
+        .to(ui.foto, { autoAlpha: 1, y: 0, scale: 1, duration: 1.6 }, 0)
+        .to(entram[0], { autoAlpha: 1, y: 0, duration: 0.9, startAt: { y: 16 } }, 0.2)
+        .to(linhas, { autoAlpha: 1, yPercent: 0, duration: 1.1, stagger: 0.08, startAt: { yPercent: 110 } }, 0.3)
+        .to(entram.slice(1), { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.08, startAt: { y: 16 } }, 0.65);
+
+    // saída por scroll (reversível): a foto sobe e some, o texto sobe, glitch rápido no título
+    gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: { trigger: ui.hero, start: 'top top', end: 'bottom 20%', scrub: celular ? true : 0.6 }
+    })
+        .to(ui.foto, { yPercent: -12, opacity: 0, duration: 1 }, 0)
+        .to(ui.texto, { yPercent: -15, autoAlpha: 0, duration: 0.5 }, 0.1)
+        .to(vermelho, { keyframes: [{ x: 6, opacity: 0.85 }, { x: -3, opacity: 0.25 }, { x: 5, opacity: 0.9 }, { x: 0, opacity: 0 }], ease: 'steps(3)', duration: 0.2 }, 0.05)
+        .to(ciano, { keyframes: [{ x: -6, opacity: 0.6 }, { x: 3, opacity: 0.2 }, { x: -5, opacity: 0.7 }, { x: 0, opacity: 0 }], ease: 'steps(3)', duration: 0.2 }, 0.05);
+    return hero;
 }
 
 async function iniciar() {
@@ -59,8 +93,8 @@ async function iniciar() {
 
     const fotoOlho = pularAbertura ? null : carregar(texturas, ORBITA.fotoOlho.src);
     const mascara = carregar(imagens, new URL('../assets/terra-mascara.png', import.meta.url).href);
-    const fotoHero = carregar(imagens, HERO.foto);
-    // o hero monta (gera os pontos da foto) dentro do carregamento: a abertura espera por ele
+    // a foto do hero é a própria <img> (colorida, sem efeito): só esperamos ela decodificar
+    const fotoHero = ui.foto.decode ? ui.foto.decode().catch(() => {}) : Promise.resolve();
     gerente.itemStart('hero');
 
     if (fotoOlho) {
@@ -79,11 +113,7 @@ async function iniciar() {
     const globo = new Globe({ paleta: ORBITA.paleta, params: ORBITA.globo, mascara: await mascara, celular });
     palco.usarGlobo(globo);
     await fotoHero;
-    const hero = await montarHero({
-        config: HERO, reduzido, renderer: palco.renderer, paleta: ORBITA.paleta,
-        semEstrelas: true, entradaPausada: !reduzido
-    });
-    if (hero) palco.usarHero(hero);
+    const hero = montarHeroFoto();
     gerente.itemEnd('hero');
 
     // ---------- entrada no site (depois da pupila, ou pulando)
@@ -95,7 +125,7 @@ async function iniciar() {
         ui.abertura.classList.add('saindo');
         setTimeout(() => document.body.classList.remove('com-abertura'), instantaneo ? 0 : 700);
         const tl = palco.chegar({ instantaneo });
-        if (hero && hero.intro) tl.add(() => hero.intro.play(0), instantaneo ? 0 : 0.5);
+        if (hero.intro) tl.add(() => hero.intro.play(0), instantaneo ? 0 : 0.9);
         setTimeout(() => ui.abertura.classList.add('saiu'), instantaneo ? 0 : 600);
         document.querySelector('#conteudo').focus({ preventScroll: true });
     }
@@ -104,26 +134,25 @@ async function iniciar() {
 
     // ---------- UI da abertura e rótulo de Brasília
     let ultimo = -1;
-    // o rótulo some quando Brasília passa por trás do Caíque (mesmo recorte do globo)
-    let silhueta = null;
-    if (hero && hero.img) {
-        const c = document.createElement('canvas');
-        c.width = 128; c.height = Math.round(128 * hero.img.naturalHeight / hero.img.naturalWidth);
+    // o rótulo some quando Brasília passa por trás da foto (lê o alfa do recorte)
+    const alfaFoto = (() => {
+        const img = ui.foto, c = document.createElement('canvas');
+        c.width = 96; c.height = Math.round(96 * (img.naturalHeight || 710) / (img.naturalWidth || 700));
         const g = c.getContext('2d', { willReadFrequently: true });
-        g.drawImage(hero.img, 0, 0, c.width, c.height);
-        silhueta = { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data };
-    }
-    const atrasDoCaique = (x, y) => {
-        if (!silhueta) return 0;
-        const r = hero.rectAtual || hero.rect;
-        const u = (x - r.x) / r.w, v = (y - r.y) / r.h;
+        try { g.drawImage(img, 0, 0, c.width, c.height); return { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }; }
+        catch { return null; }
+    })();
+    const atrasDaFoto = (x, y) => {
+        if (!alfaFoto) return 0;
+        const r = ui.foto.getBoundingClientRect();
+        const u = (x - r.left) / r.width, v = (y - r.top) / r.height;
         if (u < 0 || u > 1 || v < 0 || v > 1) return 0;
-        const i = (Math.floor(v * (silhueta.h - 1)) * silhueta.w + Math.floor(u * (silhueta.w - 1))) * 4 + 3;
-        return (silhueta.d[i] / 255) * globo.uPontos.uUsaSilhueta.value;
+        const i = (Math.floor(v * (alfaFoto.h - 1)) * alfaFoto.w + Math.floor(u * (alfaFoto.w - 1))) * 4 + 3;
+        return (alfaFoto.d[i] / 255) * (parseFloat(getComputedStyle(ui.foto).opacity) || 0);
     };
     let alfaMarco = 0;
     palco.aoMarcador = ({ x, y, frente }) => {
-        const alvo = Math.max(0, Math.min(1, (frente - 0.15) / 0.25)) * globo.uAlpha.value * (1 - Math.min(1, atrasDoCaique(x + 40, y) * 2));
+        const alvo = Math.max(0, Math.min(1, (frente - 0.15) / 0.25)) * globo.uAlpha.value * (1 - Math.min(1, Math.max(atrasDaFoto(x + 30, y), atrasDaFoto(x + 110, y)) * 1.5));
         alfaMarco += (alvo - alfaMarco) * 0.15;
         const a = alfaMarco;
         ui.marco.style.opacity = a.toFixed(3);
@@ -163,6 +192,12 @@ async function iniciar() {
         arrasto.x = e.clientX;
     }, { passive: true });
     addEventListener('pointerup', () => { arrasto = null; ui.hero.classList.remove('arrastando'); });
+    // o cursor levanta e faz ondular os pontos sob ele
+    addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || palco.estado === 'intro') return;
+        palco.apontar((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1));
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => palco.apontar(null));
     addEventListener('pointermove', (e) => {
         if (olho) olho.olharPara((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1));
     }, { passive: true });
@@ -178,8 +213,10 @@ async function iniciar() {
         let tg = gsap.ticker.time;
         window.__orbita = {
             get pronto() { return !!(olho || pularAbertura) && !!hero; },
+            apontar: (x, y) => palco.apontar(x, y),
             passo(ms, mx, my) {
                 if (olho && mx !== undefined) olho.olharPara(mx, my);
+                if (mx !== undefined && palco.estado !== 'intro') palco.apontar(mx, my);
                 t += ms;
                 tg += ms / 1000;
                 gsap.updateRoot(tg);

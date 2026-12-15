@@ -47,4 +47,28 @@ body.com-abertura { overflow: hidden; }
 .abertura__pular:hover span { transform: translateX(3px); }
 .abertura.saindo { opacity: 0; }
 @media (max-width: 640px) { .abertura__pular { bottom: 24px; } }
-.com-abertura .hero__foto { opacity: 0 !important; }
+
+
+/* ---------- foto do hero: como ela é, colorida, na frente do globo ---------- */
+.hero { isolation: auto; }
+.hero::before { z-index: 0; }
+.hero__conteudo { z-index: 2; }
+.hero .hero__foto {
+    position: absolute; z-index: 1; top: auto; bottom: 0;
+    left: 54vw; width: min(42vw, 92vh); height: auto;
+    opacity: 1; filter: drop-shadow(0 0 28px rgba(61, 123, 255, .28));
+    transition: none;
+    /* some embaixo e na borda direita (o recorte da foto termina reto ali) */
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 99%), linear-gradient(to left, transparent 2%, #000 14%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, #000 72%, transparent 99%), linear-gradient(to left, transparent 2%, #000 14%);
+    mask-composite: intersect;
+}
+@media (max-width: 767px) {
+    .hero .hero__foto {
+        left: 10vw; width: 80vw; bottom: auto; top: 7svh;
+        -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 92%);
+        mask-image: linear-gradient(to bottom, #000 58%, transparent 92%);
+    }
+    .hero::before { height: 58%; }
+}

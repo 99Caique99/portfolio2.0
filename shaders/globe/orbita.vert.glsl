@@ -4,6 +4,7 @@ uniform float uSize, uDpr, uScaleH;
 attribute float aAng;   // ângulo do vértice no anel
 varying float vVis;
 varying float vRastro;
+varying float vAngV;
 void main() {
     vec4 wp = modelMatrix * vec4(position, 1.0);
     vec3 ro = cameraPosition;
@@ -16,6 +17,7 @@ void main() {
     vVis = (h > 0.0 && t > 0.0 && t < L) ? 0.12 : 1.0;
     float dA = mod(uAng - aAng + 6.28318, 6.28318);
     vRastro = exp(-dA * 2.2);
+    vAngV = aAng;
     vec4 mv = viewMatrix * wp;
     gl_PointSize = max(1.0, uSize * uDpr * uScaleH / -mv.z);
     gl_Position = projectionMatrix * mv;

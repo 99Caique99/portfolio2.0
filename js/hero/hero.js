@@ -5,6 +5,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger.js';
 import { HeroScene } from './HeroScene.js';
+import { prepararGlitch, mascararLinhas } from './titulo.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,31 +14,6 @@ export function temWebGL() {
         const c = document.createElement('canvas');
         return !!(c.getContext('webgl2') || c.getContext('webgl'));
     } catch { return false; }
-}
-
-/* Fantasmas vermelho e ciano para o glitch RGB. */
-function prepararGlitch(titulo) {
-    const base = titulo.querySelector('.glitch__base');
-    return ['r', 'c'].map((tipo) => {
-        const f = base.cloneNode(true);
-        f.className = `glitch__fantasma glitch__fantasma--${tipo}`;
-        f.setAttribute('aria-hidden', 'true');
-        titulo.appendChild(f);
-        return f;
-    });
-}
-
-/* Máscara por linha para a entrada do título. */
-function mascararLinhas(titulo) {
-    return [...titulo.querySelectorAll('.glitch__base [data-linha]')].map((linha) => {
-        const dentro = document.createElement('span');
-        dentro.style.display = 'block';
-        while (linha.firstChild) dentro.appendChild(linha.firstChild);
-        linha.appendChild(dentro);
-        // máscara só na vertical: a linha em serifa pode passar da largura sem ser cortada
-        linha.style.clipPath = 'inset(-0.05em -100vw -0.12em -100vw)';
-        return dentro;
-    });
 }
 
 export async function montarHero({ config, reduzido = false, params = {}, onInfo, renderer = null, paleta = null, semEstrelas = false, entradaPausada = false } = {}) {

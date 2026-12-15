@@ -17,6 +17,8 @@ import marV from '../../shaders/globe/marcador.vert.glsl?raw';
 import marF from '../../shaders/globe/marcador.frag.glsl?raw';
 import estV from '../../shaders/globe/estrelas.vert.glsl?raw';
 import estF from '../../shaders/globe/estrelas.frag.glsl?raw';
+import arcV from '../../shaders/globe/arcos.vert.glsl?raw';
+import arcF from '../../shaders/globe/arcos.frag.glsl?raw';
 
 const TAU = Math.PI * 2;
 const RAD = Math.PI / 180;
@@ -46,6 +48,11 @@ export class Globe {
         this.uDpr = { value: 1 };
         this.uTime = { value: 0 };
         this.uAlpha = { value: 1 };
+        this.uSol = { value: new THREE.Vector3(1, 0, 0) };      // objeto
+        this.uSolW = { value: new THREE.Vector3(1, 0, 0) };     // mundo
+        this.uMouse = { value: new THREE.Vector4(0, 0, 1, 0) };
+        this.uMontagem = { value: 1 };
+        this.toque = { alvo: 0, ponto: new THREE.Vector3(0, 0, 1) };
 
         this._fundo();
         this._estrelas();
@@ -53,6 +60,7 @@ export class Globe {
         this._atmosfera();
         this._orbita();
         this._marcador();
+        this._arcos();
         this.virarPara(this.p.marco.lon + this.p.giroInicial);
     }
 
@@ -109,6 +117,7 @@ export class Globe {
             const lat = Math.asin(y) / RAD;
             const lon = Math.atan2(-z, x) / RAD;
             if (terra(lat, lon)) { pos.push(x, y, z); kind.push(0); rnd.push(Math.random()); }
+            else if (i % 3 === 0) { pos.push(x, y, z); kind.push(2); rnd.push(Math.random()); }
         }
         // graticulado: paralelos e meridianos a cada 15°, pontos espaçados ~1,2°
         for (let lat = -75; lat <= 75; lat += 15) {
@@ -133,6 +142,8 @@ export class Globe {
             uSize: { value: this.p.tamanhoPonto },
             uAlvo: { value: this.alvo },
             uPapel: { value: this.cores.papel }, uNevoa: { value: this.cores.nevoa }, uIrisClaro: { value: this.cores.irisClaro },
+            uIris: { value: this.cores.iris }, uLatao: { value: this.cores.latao },
+            uSol: this.uSol, uMouse: this.uMouse, uMontagem: this.uMontagem,
             uSilhueta: { value: null }, uRect: { value: new THREE.Vector4() }, uView: { value: new THREE.Vector2(1, 1) },
             uUsaSilhueta: { value: 0 }
         };
@@ -152,7 +163,7 @@ export class Globe {
                 uniforms: {
                     uIris: { value: this.cores.iris }, uIrisClaro: { value: this.cores.irisClaro }, uAlpha: this.uAlpha, uModo: { value: modo },
                     uSilhueta: this.uPontos.uSilhueta, uRect: this.uPontos.uRect, uView: this.uPontos.uView,
-                    uDpr: this.uDpr, uUsaSilhueta: this.uPontos.uUsaSilhueta
+                    uDpr: this.uDpr, uUsaSilhueta: this.uPontos.uUsaSilhueta, uSolW: this.uSolW
                 },
                 transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side
             });
@@ -165,40 +176,100 @@ export class Globe {
     }
 
     _orbita() {
-        const n = 360;
-        const pos = new Float32Array(n * 3), ang = new Float32Array(n);
-        const R = this.p.orbita.raio;
-        for (let i = 0; i < n; i++) {
-            const a = (i / n) * TAU;
-            pos.set([Math.cos(a) * R, 0, Math.sin(a) * R], i * 3);
-            ang[i] = a;
+        this.aneis = [];
+        for (const def of this.p.orbitas) {
+            const n = 480;
+            const pos = new Float32Array(n * 3), ang = new Float32Array(n);
+            const R = def.raio;
+            for (let i = 0; i < n; i++) {
+                const a = (i / n) * TAU;
+                pos.set([Math.cos(a) * R, 0, Math.sin(a) * R], i * 3);
+                ang[i] = a;
+            }
+            const g = new THREE.BufferGeometry();
+            g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            g.setAttribute('aAng', new THREE.BufferAttribute(ang, 1));
+            const cor = this.cores[def.cor];
+            const u = {
+                uAng: { value: def.fase || 0 }, uSize: { value: 0 }, uDpr: this.uDpr, uScaleH: this.uScaleH,
+                uLatao: { value: cor }, uAlpha: this.uAlpha, uPonto: { value: 0 }, uTraco: { value: def.tracejado ? 1 : 0 }
+            };
+            const anel = new THREE.LineLoop(g, new THREE.ShaderMaterial({
+                vertexShader: orbV, fragmentShader: orbF, uniforms: u,
+                transparent: true, depthWrite: false, depthTest: false
+            }));
+            anel.rotation.set(def.inclinacao[0] * RAD, def.inclinacao[2] || 0, def.inclinacao[1] * RAD);
+            anel.renderOrder = 5;
+            const gs = new THREE.BufferGeometry();
+            gs.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
+            gs.setAttribute('aAng', new THREE.BufferAttribute(new Float32Array(1), 1));
+            const us = { ...u, uSize: { value: def.satelite }, uPonto: { value: 1 }, uTraco: { value: 0 } };
+            const sat = new THREE.Points(gs, new THREE.ShaderMaterial({
+                vertexShader: orbV, fragmentShader: orbF, uniforms: us,
+                transparent: true, depthWrite: false, depthTest: false
+            }));
+            sat.frustumCulled = false;
+            sat.renderOrder = 6;
+            anel.add(sat);
+            this.grupo.add(anel);
+            this.aneis.push({ def, u, sat });
         }
+    }
+
+    /* arcos de luz de Brasília para outros pontos do mapa (decorativos, sem rótulo) */
+    _arcos() {
+        const pos = [], t = [], idx = [];
+        const A = this.alvo;
+        this.p.arcos.forEach(([lat, lon], k) => {
+            const B = latLon(lat, lon);
+            const ang = A.angleTo(B);
+            const n = 96;
+            for (let i = 0; i < n; i++) {
+                for (const j of [i, i + 1]) {
+                    const s = j / n;
+                    const v = new THREE.Vector3().copy(A).multiplyScalar(Math.sin((1 - s) * ang))
+                        .add(B.clone().multiplyScalar(Math.sin(s * ang))).divideScalar(Math.sin(ang));
+                    v.normalize().multiplyScalar(1.004 + Math.sin(Math.PI * s) * ang * 0.16);
+                    pos.push(v.x, v.y, v.z); t.push(s); idx.push(k);
+                }
+            }
+        });
         const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        g.setAttribute('aAng', new THREE.BufferAttribute(ang, 1));
-        this.uOrbita = {
-            uAng: { value: 0 }, uSize: { value: 0 }, uDpr: this.uDpr, uScaleH: this.uScaleH,
-            uLatao: { value: this.cores.latao }, uAlpha: this.uAlpha, uPonto: { value: 0 }
-        };
-        this.anel = new THREE.LineLoop(g, new THREE.ShaderMaterial({
-            vertexShader: orbV, fragmentShader: orbF, uniforms: this.uOrbita,
-            transparent: true, depthWrite: false, depthTest: false
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute('aT', new THREE.Float32BufferAttribute(t, 1));
+        g.setAttribute('aArco', new THREE.Float32BufferAttribute(idx, 1));
+        this.uArcos = { uTime: this.uTime, uAlpha: this.uAlpha, uIrisClaro: { value: this.cores.irisClaro }, uLatao: { value: this.cores.latao } };
+        this.arcos = new THREE.LineSegments(g, new THREE.ShaderMaterial({
+            vertexShader: arcV, fragmentShader: arcF, uniforms: this.uArcos,
+            transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending
         }));
-        this.anel.rotation.set(this.p.orbita.inclinacao[0] * RAD, 0, this.p.orbita.inclinacao[1] * RAD);
-        this.anel.renderOrder = 5;
-        // satélite: um ponto no mesmo plano
-        const gs = new THREE.BufferGeometry();
-        gs.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
-        gs.setAttribute('aAng', new THREE.BufferAttribute(new Float32Array(1), 1));
-        this.uSat = { ...this.uOrbita, uSize: { value: this.p.orbita.satelite }, uPonto: { value: 1 } };
-        this.satelite = new THREE.Points(gs, new THREE.ShaderMaterial({
-            vertexShader: orbV, fragmentShader: orbF, uniforms: this.uSat,
-            transparent: true, depthWrite: false, depthTest: false
-        }));
-        this.satelite.frustumCulled = false;
-        this.satelite.renderOrder = 6;
-        this.anel.add(this.satelite);
-        this.grupo.add(this.anel);
+        this.arcos.renderOrder = 4;
+        this.terra.add(this.arcos);
+    }
+
+    /* cursor sobre o globo: ponto tocado em coordenadas da Terra (gira junto) */
+    apontar(ndcX, ndcY, camera) {
+        const ray = new THREE.Raycaster();
+        ray.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera);
+        const o = ray.ray.origin, d = ray.ray.direction;
+        const b = o.dot(d), c = o.dot(o) - 1, h = b * b - c;
+        if (h < 0) { this.toque.alvo = 0; return false; }
+        const p = o.clone().add(d.clone().multiplyScalar(-b - Math.sqrt(h)));
+        this.terra.worldToLocal(p);
+        this.toque.ponto.copy(p.normalize());
+        this.toque.alvo = 1;
+        return true;
+    }
+    soltar() { this.toque.alvo = 0; }
+
+    /* Sol de verdade: ponto subsolar pela data (declinação + hora UTC) */
+    sol(data) {
+        const ini = Date.UTC(data.getUTCFullYear(), 0, 0);
+        const dia = (data.getTime() - ini) / 86400000;
+        const decl = -23.44 * Math.cos(TAU / 365 * (dia + 10));
+        const horas = data.getUTCHours() + data.getUTCMinutes() / 60;
+        const lon = -15 * (horas - 12);
+        return latLon(decl, lon);
     }
 
     _marcador() {
@@ -238,17 +309,29 @@ export class Globe {
         return { x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H, frente };
     }
 
-    update(dt, { velocidade = 1 } = {}) {
+    update(dt, { velocidade = 1, data = null } = {}) {
         this.uTime.value += dt;
         // 1 volta a cada p.voltaSegundos, mais o arraste com inércia
         this.giro.vel *= Math.exp(-dt * this.p.inercia);
         this.giro.ang += (TAU / this.p.voltaSegundos) * dt * velocidade + this.giro.vel * dt;
         this.terra.rotation.y = this.giro.ang;
-        this.uOrbita.uAng.value = (this.uOrbita.uAng.value + dt * TAU / this.p.orbita.voltaSegundos) % TAU;
-        const a = this.uOrbita.uAng.value, R = this.p.orbita.raio;
-        this.satelite.geometry.attributes.position.array.set([Math.cos(a) * R, 0, Math.sin(a) * R]);
-        this.satelite.geometry.attributes.position.needsUpdate = true;
-        this.satelite.geometry.attributes.aAng.array[0] = a;
-        this.satelite.geometry.attributes.aAng.needsUpdate = true;
+        for (const { def, u, sat } of this.aneis) {
+            u.uAng.value = (u.uAng.value + dt * TAU / def.voltaSegundos * (def.sentido || 1) + TAU) % TAU;
+            const a = u.uAng.value, R = def.raio;
+            sat.geometry.attributes.position.array.set([Math.cos(a) * R, 0, Math.sin(a) * R]);
+            sat.geometry.attributes.position.needsUpdate = true;
+            sat.geometry.attributes.aAng.array[0] = a;
+            sat.geometry.attributes.aAng.needsUpdate = true;
+        }
+        // Sol pela hora real (objeto) e no mundo (para a atmosfera)
+        if (data) {
+            this.uSol.value.copy(this.sol(data));
+            this.uSolW.value.copy(this.uSol.value).applyQuaternion(this.terra.getWorldQuaternion(new THREE.Quaternion()));
+        }
+        // toque do cursor com mola simples
+        const m = this.uMouse.value;
+        m.w += (this.toque.alvo - m.w) * Math.min(1, dt * 6);
+        const k = Math.min(1, dt * 10);
+        m.x += (this.toque.ponto.x - m.x) * k; m.y += (this.toque.ponto.y - m.y) * k; m.z += (this.toque.ponto.z - m.z) * k;
     }
 }
