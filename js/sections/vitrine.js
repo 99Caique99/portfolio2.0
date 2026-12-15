@@ -228,6 +228,8 @@ export function initVitrine({ reduzido, orbita }) {
                 const r = palco.getBoundingClientRect();
                 const vis = r.bottom > 0 && r.top < innerHeight;
                 faixa.ativa = vis;
+                // a nav fica escura sobre o papel enquanto a vitrine cobre o topo da tela
+                document.body.classList.toggle('na-vitrine', r.top <= 60 && r.bottom > 60);
                 faixa.u.uRect.value.set(r.left, r.top, r.width, r.height);
                 const alvoA = vis ? gsap.utils.clamp(0, 1, Math.min(r.bottom, innerHeight - r.top) / (innerHeight * 0.5)) : 0;
                 faixa.u.uAlpha.value += (alvoA - faixa.u.uAlpha.value) * 0.2;

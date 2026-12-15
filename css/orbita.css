@@ -227,3 +227,37 @@ html, body { overflow-x: clip; }
     .vitrine--gl .vitrine__mini { bottom: 22svh; font-size: .72rem; }
     .vitrine--gl .vitrine__detalhe { bottom: 4svh; left: var(--pad); justify-content: space-between; }
 }
+
+/* ---------- Vitrine clara (como a referência): papel, texto em noite, tudo em mono pequeno ---------- */
+.vitrine--gl { color: var(--noite); }
+.vitrine--gl .vitrine__aba { color: rgba(10, 11, 15, .45); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+.vitrine--gl .vitrine__aba.is-ativa { color: var(--noite); }
+.vitrine--gl a.vitrine__aba:hover, .vitrine--gl a.vitrine__aba:focus-visible { color: var(--iris); }
+.vitrine--gl .vitrine__contador, .vitrine--gl .vitrine__hora { color: rgba(10, 11, 15, .5); font-size: .78rem; }
+.vitrine--gl .vitrine__contador span:first-child, .vitrine--gl .vitrine__hora time { color: var(--noite); }
+.vitrine--gl .vitrine__topo { gap: 22px; }
+.vitrine--gl .vitrine__mini li { color: rgba(10, 11, 15, .78); font-size: .84rem; height: 1.45em; }
+.vitrine--gl .vitrine__mini li.is-ativo { color: var(--noite); }
+.vitrine--gl .vitrine__mini li.is-ativo span { background: var(--latao); }
+.vitrine--gl .vitrine__mini { bottom: 16vh; }
+.vitrine--gl .vitrine__detalhe { gap: 18px; bottom: 6vh; }
+.vitrine--gl .vitrine__visitar {
+    min-height: 32px; padding: 0 2px; border-radius: 0; background: none; color: var(--noite);
+    font: 500 .78rem/1 var(--mono); text-transform: uppercase; letter-spacing: .04em;
+    border-bottom: 1px solid currentColor;
+}
+.vitrine--gl .vitrine__visitar:hover { transform: none; color: var(--iris); }
+.vitrine--gl .vitrine__setas { gap: 4px; }
+.vitrine--gl .vitrine__seta {
+    width: 32px; height: 32px; border-radius: 0; border: 0; color: var(--noite);
+    font: 500 .78rem/1 var(--mono);
+}
+.vitrine--gl .vitrine__seta:hover { background: var(--noite); color: var(--papel); }
+.vitrine--gl .vitrine__ver { background: var(--noite); color: var(--papel); }
+main > section.vitrine { padding: 0; }
+/* nav sobre a vitrine clara */
+body.na-vitrine .nav { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.na-vitrine .nav__logo, body.na-vitrine .nav__links a, body.na-vitrine .nav__menu { color: var(--noite); }
+body.na-vitrine .nav__logo span { color: var(--iris); }
+body.na-vitrine .nav__menu { border-color: rgba(10, 11, 15, .2); background: transparent; }
+.nav, .nav__logo, .nav__links a { transition: background .4s var(--ease), color .4s var(--ease); }

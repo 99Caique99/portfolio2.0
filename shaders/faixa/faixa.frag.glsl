@@ -32,24 +32,29 @@ float aspecto(float i) {
     return uAspecto.w;
 }
 
-// meia altura da tira em função de x (unidades de altura do palco): estreita no meio
-float meiaAltura(float x) {
-    float h0 = mix(0.16, 0.13, uCel);
-    return h0 + (0.66 - h0) * smoothstep(0.0, 1.0, pow(abs(x) / mix(1.0, 0.55, uCel), 1.5));
+// borda de cima e de baixo da tira em função de x (unidades de altura do palco).
+// Como no vídeo, a ampulheta é torta: o papel de cima desce mais à direita do
+// centro, o de baixo sobe mais à esquerda.
+float borda(float x, float centro, float h0) {
+    float d = abs(x - centro) / mix(1.0, 0.55, uCel);
+    return h0 + (0.72 - h0) * smoothstep(0.0, 1.0, pow(d, 1.35));
 }
+float meiaAltura(float x) { return borda(x, 0.1, mix(0.17, 0.13, uCel)); }
+float meiaBaixo(float x)  { return borda(x, -0.15, mix(0.12, 0.11, uCel)); }
 
 // cor da tira num ponto (x, y) do palco, deslocado em u por du (para borrão/aberração)
 vec3 tira(vec2 p, float du, out float m) {
     float x = p.x;
     // inclinação leve: a tira desce da esquerda para a direita
     float y = p.y + x * 0.08;
-    float h = meiaAltura(x);
+    float hc = meiaAltura(x), hb = meiaBaixo(x);
+    float h = 0.5 * (hc + hb);
     // dentro do cilindro: as laterais esticam
     float s = x * (1.0 + 0.55 * x * x);
     float largura = mix(0.95, 0.62, uCel);   // largura de um painel no centro
     float u = s / largura + uPos + 0.5 + du;
     float i = mod(floor(u), uN);
-    vec2 luv = vec2(fract(u), y / h * 0.5 + 0.5);
+    vec2 luv = vec2(fract(u), (y + hb) / (hc + hb));
     // fresta entre painéis, inclinada como no vídeo
     float fresta = 0.012 / largura;
     float borda = min(luv.x, 1.0 - luv.x);
@@ -75,14 +80,16 @@ void main() {
 
     // recorte em ampulheta com borda suave
     float yInc = p.y + x * 0.08;
-    float h = meiaAltura(x);
-    float dentro = smoothstep(0.0, 2.0 / uRect.w, h - abs(yInc));
-    if (dentro <= 0.0) discard;
+    float hc = meiaAltura(x), hb = meiaBaixo(x);
+    float folga = min(hc - yInc, hb + yInc);
+    float dentro = smoothstep(0.0, 1.5 / uRect.w, folga);
+    if (dentro <= 0.0) { gl_FragColor = vec4(uFundo, uAlpha); return; }
 
     // borrão de movimento + aberração de cor proporcionais à velocidade
     float v = clamp(uVel, -0.6, 0.6);
-    float lado = smoothstep(0.15, 1.1, abs(x));          // as pontas borram mais
-    float esp = v * (0.06 + 0.25 * lado);
+    float lado = smoothstep(0.2, 0.95, abs(x));          // as pontas borram mais
+    // as pontas ficam fora de foco mesmo paradas (profundidade), e borram mais quando a faixa gira
+    float esp = v * (0.06 + 0.25 * lado) + lado * 0.06 * sign(x + 0.0001);
     vec3 cor = vec3(0.0);
     float mm = 0.0;
     for (int k = -2; k <= 2; k++) {
@@ -100,9 +107,13 @@ void main() {
 
     // laterais mais escuras e veladas (profundidade), o painel do meio acende no hover
     float centro = 1.0 - smoothstep(0.0, 0.9, abs(x));
-    cor *= mix(0.55, 1.0, centro) * (1.0 + uHover * 0.08 * centro);
-    cor = mix(cor, uFundo, lado * 0.35);
+    cor *= mix(0.94, 1.0, centro) * (1.0 + uHover * 0.06 * centro);
+    cor = mix(cor, uFundo, lado * 0.72);           // as pontas somem na névoa clara
     cor = mix(uFundo, cor, mascara);
+    // sombra suave na borda do recorte (o papel parece passar por cima da faixa)
+    float sombra = smoothstep(0.0, 0.03, folga);
+    cor *= mix(0.97, 1.0, sombra);
+    cor = mix(uFundo, cor, dentro);
 
-    gl_FragColor = vec4(cor, dentro * uAlpha);
+    gl_FragColor = vec4(cor, uAlpha);
 }
