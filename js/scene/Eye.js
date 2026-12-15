@@ -8,7 +8,7 @@
    ========================================================================== */
 import * as THREE from 'three';
 import vert from '../../shaders/eye/eye.vert.glsl?raw';
-import frag from '../../shaders/eye/eye.frag.glsl?raw';
+import frag from '../../shaders/eye/eye-foto.frag.glsl?raw';
 
 const TAU = Math.PI * 2;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -20,13 +20,35 @@ const inOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3)
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.pow(1 - k, dt * 60));
 
 export class Eye {
-    constructor({ paleta, params, reduzido = false }) {
+    constructor({ paleta, params, foto, textura, reduzido = false }) {
         this.p = { ...params };
+        this.foto = foto;
         this.reduzido = reduzido;
-        const c = (hex) => new THREE.Color(hex);
+        // cores em sRGB cru (o shader faz a conversão para linear quando precisa)
+        const c = (hex) => {
+            const n = parseInt(hex.slice(1), 16);
+            return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+        };
+        textura.colorSpace = THREE.NoColorSpace;
+        textura.generateMipmaps = true;
+        textura.minFilter = THREE.LinearMipmapLinearFilter;
+        textura.anisotropy = 4;
+        const img = textura.image;
         this.uniforms = {
+            uPhoto: { value: textura },
+            uImg: { value: new THREE.Vector2(img.width, img.height) },
+            uAnchor: { value: new THREE.Vector2(foto.iris.x, foto.iris.y) },
+            uEyePos: { value: new THREE.Vector2(0, 0.02) },
+            uScale: { value: 2000 },
+            uIris: { value: new THREE.Vector3(foto.iris.x, foto.iris.y, foto.iris.r) },
+            uCorners: { value: new THREE.Vector4(...foto.inner, ...foto.outer) },
+            uUpper: { value: new THREE.Vector3(foto.upper.h, foto.upper.p, foto.upper.skew) },
+            uLower: { value: new THREE.Vector3(foto.lower.h, foto.lower.p, foto.lower.skew) },
+            uLidBand: { value: foto.lidBand },
+            uLight: { value: new THREE.Vector2(0.4, 0.3) },
+            uLightI: { value: 0.5 },
+            uMech: { value: 1 },
             uRes: { value: new THREE.Vector2(1, 1) },
-            uFocal: { value: 1.55 },
             uTime: { value: 0 },
             uGaze: { value: new THREE.Vector2() },
             uBlink: { value: 0 },
@@ -37,15 +59,11 @@ export class Eye {
             uIntro: { value: reduzido ? 1 : 0 },
             uRings: { value: new THREE.Vector4() },
             uHands: { value: new THREE.Vector2() },
-            uSeconds: { value: 0 },
             uBlades: { value: this.p.laminas },
             uExposure: { value: this.p.exposicao },
             uGrain: { value: this.p.grao },
-            uFrame: { value: 0 },
             cNoite: { value: c(paleta.noite) },
-            cGrafite: { value: c(paleta.grafite) },
             cPapel: { value: c(paleta.papel) },
-            cNevoa: { value: c(paleta.nevoa) },
             cIris: { value: c(paleta.iris) },
             cIrisClaro: { value: c(paleta.irisClaro) },
             cLatao: { value: c(paleta.latao) }
@@ -83,12 +101,19 @@ export class Eye {
 
     resize(w, h, dpr) {
         this.uniforms.uRes.value.set(Math.round(w * dpr), Math.round(h * dpr));
-        // o olho (largura ~2,5 unidades) sempre cabe na largura: no celular a focal encurta
+        // a abertura do olho ocupa ~62% da largura no desktop e ~96% no celular
         const aspect = w / h;
-        this.uniforms.uFocal.value = Math.min(1.55, 1.3 * aspect);
+        const largura = Math.hypot(this.foto.outer[0] - this.foto.inner[0], this.foto.outer[1] - this.foto.inner[1]);
+        const frac = aspect < 0.8 ? 0.96 : aspect < 1.2 ? 0.8 : 0.62;
+        this.uniforms.uScale.value = largura / (frac * aspect);
+        this.aspect = aspect;
     }
 
-    olharPara(nx, ny) { this.alvo.x = nx; this.alvo.y = ny; }
+    olharPara(nx, ny) {
+        this.alvo.x = nx; this.alvo.y = ny;
+        // o cursor também é a luz que bate no rosto
+        this.uniforms.uLight.value.set(nx * (this.aspect || 1.6) * 0.5, ny * 0.5);
+    }
 
     // 0..1 vindo do LoadingManager
     setProgresso(v) { this.progressoAlvo = clamp01(v); }
@@ -159,7 +184,9 @@ export class Eye {
         // o cursor é seguido com lerp lento; a saccade é um salto rápido por cima
         this.olhar.x = damp(this.olhar.x, tx, this._saltando() ? 0.45 : p.seguir, dt);
         this.olhar.y = damp(this.olhar.y, ty, this._saltando() ? 0.45 : p.seguir, dt);
-        u.uGaze.value.set(this.olhar.x, this.olhar.y);
+        // em px da foto: y da foto cresce para baixo
+        const R = this.foto.iris.r;
+        u.uGaze.value.set(this.olhar.x * R, -this.olhar.y * R);
 
         // ---------- piscar
         let blink = 0;
@@ -210,7 +237,6 @@ export class Eye {
         }
         if (this.fase === 'aberto') this.progresso = 1;
         u.uAperture.value = inOutCubic(this.progresso);
-        u.uFrame.value = damp(u.uFrame.value, this.fase === 'acordando' ? 0 : 1, 0.04, dt);
 
         if (this.fase === 'travando') {
             const k = clamp01(this.faseT / 0.42);
@@ -239,7 +265,6 @@ export class Eye {
         // ponteiros: horas e minutos (ângulo de relógio, 0 = 12h)
         const h = this._hora;
         u.uHands.value.set(((h.h % 12) + h.m / 60) / 12 * TAU, (h.m + h.s / 60) / 60 * TAU);
-        u.uSeconds.value = h.s + (agora ? agora.getMilliseconds() / 1000 : 0);
     }
 
     _saltando() {

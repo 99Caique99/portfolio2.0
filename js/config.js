@@ -78,18 +78,29 @@ export const ORBITA = {
     olho: {
         fusoHorario: 'America/Sao_Paulo', // ponteiros na hora de Brasília
         seguir: 0.08,          // lerp do olhar atrás do cursor (por quadro a 60 fps)
-        alcance: [0.30, 0.20], // giro máximo do olho (yaw, pitch) em rad
+        alcance: [0.42, 0.14], // quanto a íris anda (fração do raio da íris): horizontal, vertical
         saccadeIntervalo: [2, 4],
-        saccadeAmplitude: 0.035,
+        saccadeAmplitude: 0.04,
         piscarIntervalo: [3.5, 7],
         piscarDuracao: 0.17,
         laminas: 7,            // lâminas do diafragma
         voltaAnelExterno: 90,  // segundos por volta (sentido horário)
         voltaAnelMedio: 40,    // (anti-horário)
-        exposicao: 1.15,
+        exposicao: 1.0,
         grao: 0.018,
         duracaoMinima: 2.4,    // s: a pupila nunca abre mais rápido que isso
         limite: 4,             // s: a abertura nunca segura o conteúdo além disso
-        travessia: 1.4         // s: pupila cobre a tela e a câmera atravessa
+        travessia: 1.5         // s: pupila cobre a tela e a câmera atravessa
+    },
+    // Foto real do olho (enviada pelo Caíque em 03/12/2026; origem/licença: ver assets/CREDITOS.md).
+    // Pontos em px da imagem original (2028 x 1352).
+    fotoOlho: {
+        src: new URL('../assets/olho-real.webp', import.meta.url).href,
+        iris: { x: 940, y: 595, r: 392 },
+        inner: [101, 710],
+        outer: [1943, 794],
+        upper: { h: 450, p: 0.6, skew: -0.15 },
+        lower: { h: 275, p: 0.8, skew: -0.2 },
+        lidBand: 330
     }
 };
