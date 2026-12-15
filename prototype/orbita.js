@@ -29,7 +29,7 @@ const ui = {
     abertura: $('[data-abertura]'), hora: $('[data-hora]'), barra: $('[data-progresso]'),
     pular: $('[data-pular]'), anuncio: $('[data-anuncio]'),
     marco: $('[data-marco]'), marcoHora: $('[data-marco-hora]'), hero: $('[data-hero]'),
-    foto: $('[data-hero-foto]'), texto: $('[data-hero-texto]'), nav: $('[data-nav]')
+    foto: $('[data-sobre-foto]'), texto: $('[data-hero-texto]'), nav: $('[data-nav]')
 };
 const pularAbertura = reduzido || (sessao.ler(CHAVE) && !q.has('intro') && !CAPTURA);
 
@@ -43,9 +43,9 @@ if (!gl2) {
     iniciar();
 }
 
-/* Hero: a foto aparece como ela é (colorida, sem pontos nem lente). Só o texto e a
-   foto têm entrada e saída com GSAP; o globo fica atrás da foto, como um halo. */
-function montarHeroFoto() {
+/* Hero: só o texto e o globo (a foto mora na seção Sobre). O texto tem entrada e
+   saída com GSAP. */
+function montarHero() {
     const titulo = ui.hero.querySelector('[data-glitch]');
     const entram = [...ui.hero.querySelectorAll('[data-entra]')];
     const marcar = () => ui.nav.classList.toggle('nav--solida', scrollY > 40);
@@ -57,19 +57,22 @@ function montarHeroFoto() {
     if (reduzido) return hero;
 
     gsap.set([...linhas, ...entram], { autoAlpha: 0 });
-    gsap.set(ui.foto, { autoAlpha: 0, y: 40, scale: 1.04, transformOrigin: '50% 100%' });
     hero.intro = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } })
-        .to(ui.foto, { autoAlpha: 1, y: 0, scale: 1, duration: 1.6 }, 0)
         .to(entram[0], { autoAlpha: 1, y: 0, duration: 0.9, startAt: { y: 16 } }, 0.2)
         .to(linhas, { autoAlpha: 1, yPercent: 0, duration: 1.1, stagger: 0.08, startAt: { yPercent: 110 } }, 0.3)
         .to(entram.slice(1), { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.08, startAt: { y: 16 } }, 0.65);
 
-    // saída por scroll (reversível): a foto sobe e some, o texto sobe, glitch rápido no título
+    // a foto do Sobre sobe e aparece quando a seção entra
+    gsap.from(ui.foto, {
+        y: 60, autoAlpha: 0, duration: 1.2, ease: 'expo.out',
+        scrollTrigger: { trigger: ui.foto, start: 'top 85%', toggleActions: 'play none none reverse' }
+    });
+
+    // saída por scroll (reversível): o texto sobe e some, glitch rápido no título
     gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: { trigger: ui.hero, start: 'top top', end: 'bottom 20%', scrub: celular ? true : 0.6 }
     })
-        .to(ui.foto, { yPercent: -12, opacity: 0, duration: 1 }, 0)
         .to(ui.texto, { yPercent: -15, autoAlpha: 0, duration: 0.5 }, 0.1)
         .to(vermelho, { keyframes: [{ x: 6, opacity: 0.85 }, { x: -3, opacity: 0.25 }, { x: 5, opacity: 0.9 }, { x: 0, opacity: 0 }], ease: 'steps(3)', duration: 0.2 }, 0.05)
         .to(ciano, { keyframes: [{ x: -6, opacity: 0.6 }, { x: 3, opacity: 0.2 }, { x: -5, opacity: 0.7 }, { x: 0, opacity: 0 }], ease: 'steps(3)', duration: 0.2 }, 0.05);
@@ -93,9 +96,6 @@ async function iniciar() {
 
     const fotoOlho = pularAbertura ? null : carregar(texturas, ORBITA.fotoOlho.src);
     const mascara = carregar(imagens, new URL('../assets/terra-mascara.png', import.meta.url).href);
-    // a foto do hero é a própria <img> (colorida, sem efeito): só esperamos ela decodificar
-    const fotoHero = ui.foto.decode ? ui.foto.decode().catch(() => {}) : Promise.resolve();
-    gerente.itemStart('hero');
 
     if (fotoOlho) {
         fotoOlho.then((textura) => {
@@ -112,9 +112,7 @@ async function iniciar() {
 
     const globo = new Globe({ paleta: ORBITA.paleta, params: ORBITA.globo, mascara: await mascara, celular });
     palco.usarGlobo(globo);
-    await fotoHero;
-    const hero = montarHeroFoto();
-    gerente.itemEnd('hero');
+    const hero = montarHero();
 
     // ---------- entrada no site (depois da pupila, ou pulando)
     let entrou = false;
@@ -135,14 +133,18 @@ async function iniciar() {
     // ---------- UI da abertura e rótulo de Brasília
     let ultimo = -1;
     // o rótulo some quando Brasília passa por trás da foto (lê o alfa do recorte)
-    const alfaFoto = (() => {
-        const img = ui.foto, c = document.createElement('canvas');
+    let alfaFoto = null;
+    const lerAlfa = () => {
+        const img = ui.foto;
+        if (!img.complete || !img.naturalWidth) return null;
+        const c = document.createElement('canvas');
         c.width = 96; c.height = Math.round(96 * (img.naturalHeight || 710) / (img.naturalWidth || 700));
         const g = c.getContext('2d', { willReadFrequently: true });
         try { g.drawImage(img, 0, 0, c.width, c.height); return { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }; }
         catch { return null; }
-    })();
+    };
     const atrasDaFoto = (x, y) => {
+        if (!alfaFoto) alfaFoto = lerAlfa();
         if (!alfaFoto) return 0;
         const r = ui.foto.getBoundingClientRect();
         const u = (x - r.left) / r.width, v = (y - r.top) / r.height;
@@ -163,6 +165,7 @@ async function iniciar() {
         const h = fmt.format(d);
         ui.hora.textContent = h;
         ui.marcoHora.textContent = h;
+        document.querySelectorAll('[data-relogio]').forEach((t) => { t.textContent = h; });
     };
     relogio(new Date());
     setInterval(() => relogio(new Date()), 10000);

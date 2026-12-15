@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Protótipo: globo e hero | Órbita</title>
-    <meta name="claude:search" content="Protótipo do topo de um portfólio escuro: abertura com um olho azul cuja íris é um relógio, que mergulha na pupila e chega a um globo de pontos grande, com dia e noite pela hora real, luzes das cidades, arcos de luz saindo de Brasília, dois anéis orbitais e pontos que ondulam sob o cursor. Na frente, o retrato colorido do autor. Rolando, o globo encolhe e vira fundo.">
+    <meta name="claude:search" content="Protótipo do topo de um portfólio escuro: abertura com um olho azul cuja íris é um relógio, que mergulha na pupila e chega a um globo de pontos grande, com dia e noite pela hora real, luzes das cidades, arcos de luz saindo de Brasília, dois anéis orbitais e pontos que ondulam sob o cursor. Rolando, o globo encolhe e vira fundo da seção Sobre, onde fica o retrato colorido do autor.">
     <meta name="theme-color" content="#0A0B0F">
     <meta name="robots" content="noindex">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,7 +49,6 @@
 
     <main id="conteudo" tabindex="-1">
         <section class="hero" id="inicio" aria-labelledby="hero-titulo" data-hero>
-            <img class="hero__foto" src="../assets/caique-hero.webp" alt="Retrato de Caíque Alonso" width="700" height="710" fetchpriority="high" decoding="async" data-hero-foto>
             <p class="sr-only">Ao fundo, um globo de pontos gira devagar, com Brasília marcada e a hora local ao lado.</p>
 
             <div class="hero__conteudo" data-hero-texto>
@@ -77,6 +76,22 @@
 
         <!-- Brasília: rótulo que acompanha o marcador do globo -->
         <p class="globo__marco mono" aria-hidden="true" data-marco><span class="globo__ponto"></span>Brasília <time data-marco-hora>--:--</time></p>
+
+        <!-- SOBRE: a foto saiu do topo e mora aqui, colorida, com o globo atrás -->
+        <section class="sobre" id="sobre" aria-labelledby="sobre-titulo" data-sobre>
+            <p class="sobre__fundo" aria-hidden="true">Sobre</p>
+            <div class="sobre__grade">
+                <figure class="sobre__foto">
+                    <img src="../assets/caique-hero.webp" alt="Retrato de Caíque Alonso" width="700" height="710" loading="lazy" decoding="async" data-sobre-foto>
+                    <h2 class="sobre__nome" id="sobre-titulo">Caíque <span class="destaque">Alonso</span></h2>
+                </figure>
+                <div class="sobre__texto">
+                    <p class="sobre__meta"><span>Desenvolvedor web · Brasil</span><span>Brasília <time data-relogio>--:--</time></span></p>
+                    <p class="sobre__frase">Desenvolvedor focado em inovação visual. Minha missão é ir além do código básico: busco a intersecção perfeita entre conversão e design, para que o site do seu negócio seja tão bom quanto o que você entrega.</p>
+                    <p class="sobre__status"><span class="ponto" aria-hidden="true"></span>Disponível para novos projetos</p>
+                </div>
+            </div>
+        </section>
 
         <section class="proxima" id="projetos" aria-labelledby="proxima-titulo">
             <p class="proxima__rotulo mono">Etapa 3</p>
