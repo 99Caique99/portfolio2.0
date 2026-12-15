@@ -120,6 +120,7 @@ async function iniciar() {
             { alvo: '.final', visivel: 0.55 }
         ]
     });
+    ctx.orbita = orbita;
     for (const init of [initFaixa, initManifesto, initProjetos, initVitrine, initServicos, initScores, initSobre, initDepoimentos, initRodape]) {
         try { init(ctx); } catch (e) { console.error('[secao]', init.name, e); }
     }

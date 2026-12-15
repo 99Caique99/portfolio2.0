@@ -1,16 +1,18 @@
 /* ==========================================================================
-   Vitrine (Destaques), na linha do josesentis.com:
-   - à esquerda, uma roda de nomes numerados em loop infinito (a lista se
-     repete e gira como um tambor); o nome do meio é o projeto ativo
-   - no meio, o cartão com a captura do projeto ativo
-   - ao lado, a ficha (cliente, tipo, ano) e "Visitar projeto"
-   - um cartão surpresa "[:)] Surpresa, sou eu!" no meio da lista leva ao Sobre
-   A rolagem da página gira a roda (palco fixo com sticky); também dá para
-   arrastar, clicar num nome ou usar as setas. A lista normal (o arquivo)
-   fica antes, em #projetos.
+   Vitrine (Destaques), na linha do josesentis.com (vídeo de referência):
+   - com WebGL: uma faixa infinita de capturas vista por dentro de um cilindro,
+     recortada em ampulheta, com borrão e aberração de cor quando gira
+     (js/scene/Faixa.js, no mesmo renderer do globo); no canto, a lista
+     numerada em arco com o ativo marcado em latão e uma miniatura; cursor [Ver]
+   - sem WebGL ou com movimento reduzido: roda de nomes + cartão no meio
+   - um cartão "[:)] Surpresa, sou eu!" no meio da lista leva ao Sobre
+   A rolagem da página gira a faixa (palco fixo com sticky); também dá para
+   arrastar, clicar ou usar as setas. A lista normal (o arquivo) fica antes.
    ========================================================================== */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger.js';
+import { Faixa } from '../scene/Faixa.js';
+import { ORBITA } from '../config.js';
 
 const COPIAS = 3;      // a roda repete a lista para nunca ter fim
 const VOLTAS = 2;      // voltas completas durante o trecho fixo
@@ -18,7 +20,7 @@ const PASSO_VH = 45;   // rolagem (em vh) para avançar um projeto
 
 const mod = (a, n) => ((a % n) + n) % n;
 
-export function initVitrine({ reduzido }) {
+export function initVitrine({ reduzido, orbita }) {
     const secao = document.querySelector('[data-vitrine]');
     if (!secao) return;
     const $ = (s) => secao.querySelector(s);
@@ -57,6 +59,22 @@ export function initVitrine({ reduzido }) {
         nomes.push(el);
     }
 
+    // ---------- lista do canto (modo WebGL): numerada, em arco, o ativo em latão com miniatura
+    const mini = $('[data-vitrine-mini]');
+    const minis = [];
+    for (let j = 0; j < total; j++) {
+        const d = dados[j % n];
+        const li = document.createElement('li');
+        const src = d.querySelector('img').getAttribute('src');
+        li.innerHTML = `<img src="${src}" alt="" loading="lazy" decoding="async"><span>${d.dataset.num}${d.hasAttribute('data-externo') ? '.' : ''} ${d.dataset.nome}</span>`;
+        li.querySelector('img').addEventListener('error', (e) => { e.target.style.visibility = 'hidden'; });
+        li.addEventListener('click', () => irPara(j));
+        mini.appendChild(li);
+        minis.push(li);
+    }
+    const verRotulo = $('[data-vitrine-ver]');
+    let faixa = null;
+
     // ---------- estado
     let progresso = 0;   // vem da rolagem (0..1)
     let extra = 0;       // arrasto, setas e cliques
@@ -78,6 +96,20 @@ export function initVitrine({ reduzido }) {
         // o cartão inclina com a velocidade, como se fosse arrastado pela roda
         const v = gsap.utils.clamp(-1, 1, vel);
         cartao.style.transform = `rotate(${(v * -2.2).toFixed(2)}deg) skewY(${(v * 1.6).toFixed(2)}deg)`;
+        if (faixa) {
+            const lh = minis[0].offsetHeight || 19;
+            minis.forEach((li, j) => {
+                const d = mod(j - pos + total / 2, total) - total / 2;
+                const a = Math.abs(d);
+                // arco: os vizinhos do ativo entram para a direita, como no vídeo
+                const recuo = Math.max(0, 1 - a / 3.2);
+                li.style.transform = `translate(${(recuo * recuo * 30).toFixed(1)}px, ${(d * lh).toFixed(1)}px)`;
+                li.style.opacity = Math.max(0, 1 - a / 6.5).toFixed(3);
+                li.classList.toggle('is-ativo', a < 0.5);
+            });
+            faixa.u.uPos.value = pos;
+            faixa.u.uVel.value += (vel * 0.6 - faixa.u.uVel.value) * 0.2;
+        }
         const k = mod(Math.round(pos), n);
         if (k !== ativo) trocar(k);
     }
@@ -98,6 +130,7 @@ export function initVitrine({ reduzido }) {
         if (externo) { ui.visitar.target = '_blank'; ui.visitar.rel = 'noopener'; }
         else { ui.visitar.removeAttribute('target'); ui.visitar.removeAttribute('rel'); }
         cartao.classList.toggle('is-eu', !externo);
+        if (faixa) return;
         if (antes < 0 || reduzido) {
             dados.forEach((el) => { el.style.clipPath = ''; });
             return;
@@ -148,6 +181,27 @@ export function initVitrine({ reduzido }) {
         if (moveu) { const resto = Math.round(alvo()) - alvo(); andar(resto); }
     });
 
+    // ---------- cursor sobre a faixa: [Ver] no painel do meio; clique num painel lateral gira até ele
+    let hover = false;
+    palco.addEventListener('pointermove', (e) => {
+        if (!faixa || e.pointerType !== 'mouse') return;
+        const p = faixa.painelEm(e.clientX, e.clientY);
+        hover = !!(p && p.centro);
+        palco.classList.toggle('is-ver', hover);
+        palco.classList.toggle('is-painel', !!p && !hover);
+        verRotulo.style.transform = `translate(${e.clientX + 14}px, ${e.clientY + 14}px)`;
+    });
+    palco.addEventListener('pointerleave', () => { hover = false; palco.classList.remove('is-ver', 'is-painel'); });
+    palco.addEventListener('click', (e) => {
+        if (!faixa || e.target.closest('a, button, li')) return;
+        if (performance.now() - soltouEm < 250) return;
+        const p = faixa.painelEm(e.clientX, e.clientY);
+        if (!p) return;
+        if (p.centro) { ui.visitar.click(); return; }
+        const d = mod(p.indice - Math.round(pos) + n / 2, n) - n / 2;
+        andar(Math.round(d) || (e.clientX > innerWidth / 2 ? 1 : -1));
+    });
+
     // ---------- rolagem e loop
     if (reduzido) {
         trocar(0);
@@ -169,6 +223,16 @@ export function initVitrine({ reduzido }) {
             const vel = a - pos;
             pos += vel * 0.12;
             if (Math.abs(a - pos) < 0.0005) pos = a;
+            if (faixa) {
+                // a faixa só existe enquanto o palco da vitrine está na tela
+                const r = palco.getBoundingClientRect();
+                const vis = r.bottom > 0 && r.top < innerHeight;
+                faixa.ativa = vis;
+                faixa.u.uRect.value.set(r.left, r.top, r.width, r.height);
+                const alvoA = vis ? gsap.utils.clamp(0, 1, Math.min(r.bottom, innerHeight - r.top) / (innerHeight * 0.5)) : 0;
+                faixa.u.uAlpha.value += (alvoA - faixa.u.uAlpha.value) * 0.2;
+                faixa.u.uHover.value += ((hover ? 1 : 0) - faixa.u.uHover.value) * 0.15;
+            }
             desenhar(vel * 2);
         };
         gsap.ticker.add(tick);
@@ -176,6 +240,23 @@ export function initVitrine({ reduzido }) {
         (window.__quadros ||= []).push(tick);
         trocar(0);
         desenhar(0);
+
+        // com WebGL: a faixa entra no renderer do globo
+        Promise.resolve(orbita).then((site) => {
+            if (!site || !site.palco) return;
+            faixa = new Faixa({
+                paleta: ORBITA.paleta, celular: matchMedia('(max-width: 767px)').matches,
+                itens: dados.map((d) => ({
+                    nome: d.dataset.nome, num: d.dataset.num, tipo: `${d.dataset.tipo} · ${d.dataset.ano}`,
+                    imagem: d.hasAttribute('data-externo') ? d.querySelector('img').getAttribute('src') : null,
+                    foto: d.hasAttribute('data-externo') ? null : d.querySelector('img').src
+                }))
+            });
+            site.palco.camadas.push(faixa);
+            secao.classList.add('vitrine--gl');
+            ativo = -1;
+            desenhar(0);
+        });
         return () => { gsap.ticker.remove(tick); st.kill(); secao.classList.remove('is-fixa'); secao.style.height = ''; };
     });
 }
