@@ -14,3 +14,20 @@ Tudo isso fica em `js/config.js`. Enquanto estiver vazio, o site mostra a versã
 - `node js/verify-content.mjs`: 60/60 itens ok (fotos, 3 projetos, formulário Mailchimp, LINKS, SEO).
 - Lighthouse no ambiente de teste (WebGL em software, sem acesso ao i.ibb.co): acessibilidade 97, boas práticas 96, SEO 100. Performance 46 não vale como medida: o teste roda o WebGL em software. A medição de verdade é a do item 4.
 - O único alerta de contraste é o efeito do manifesto (palavras apagadas antes de rolar), que é proposital.
+
+## Órbita (15/12/2026, branch redesign-orbita)
+
+O site inteiro agora sai do Vite (`npm run build` gera `dist/`). O `netlify.toml` já manda o Netlify rodar o build e publicar `dist/`. Nada disso está na `main` ainda.
+
+Pendências novas:
+
+7. **Licença da foto do olho** (`assets/olho-real.webp`): falta o link de origem e a licença em `assets/CREDITOS.md` antes de publicar.
+8. **Globo igual ao orbita.bar**: este ambiente não abre o orbita.bar nem as imagens dele. O globo foi feito sem ver a referência. Falta um print ou vídeo do globo de lá.
+9. **Vitrine**: no josesentis.com a lista de projetos gira em loop (a lista aparece duas vezes). Aqui o loop é só o rolo de nomes à esquerda; as capturas não repetem, para não duplicar os links.
+
+Verificação:
+
+- `node js/verify-content.mjs`: 60/60. O `theme-color` passou para `#0A0B0F` (paleta nova), e o inventário foi atualizado junto.
+- Lighthouse (celular simulado, WebGL em software, sem acesso ao i.ibb.co): acessibilidade 97, boas práticas 96, SEO 92 (o robots.txt foi acrescentado depois e deve levar a 100). Performance 36, com LCP de 5,9 s e TBT inflado pelo WebGL em software. **Não vale como medida.** O LCP espera a abertura do olho terminar na primeira visita; na segunda visita da sessão a abertura é pulada. Medir no ar em https://pagespeed.web.dev.
+- JS inicial: cerca de 208 KB gzip (three.js + GSAP somam 174 KB). Passa um pouco da meta de 200 KB; o próximo corte é carregar o olho só na primeira visita e importar só as partes usadas do three.
+- Contraste: o único alerta continua sendo o efeito proposital do texto que acende com o scroll (Manifesto e Sobre).

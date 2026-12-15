@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Caíque Alonso | Landing Pages</title>
     <meta name="description" content="Landing pages e sites de alta performance para pequenos negócios. Projetos para psicopedagogia, marcenaria e fotografia.">
-    <meta name="theme-color" content="#0B0A0C">
+    <meta name="theme-color" content="#0A0B0F">
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://portfoliocaiquealonsolp.netlify.app/">
@@ -16,44 +16,45 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="https://portfoliocaiquealonsolp.netlify.app/">
 
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0A0C'/%3E%3Ctext x='29' y='44' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='34' fill='%23F4F2EF'%3Ec%3C/text%3E%3Ccircle cx='47' cy='41' r='4' fill='%23FF7A1F'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0B0F'/%3E%3Ctext x='29' y='44' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='34' fill='%23F4F2EF'%3Ec%3C/text%3E%3Ccircle cx='47' cy='41' r='4' fill='%239CC2FF'/%3E%3C/svg%3E">
 
-    <!-- Esconde o texto do hero até o JS assumir a entrada; se ele falhar, a classe sai em 2,5 s -->
+    <!-- Abertura: se o JS não assumir em 10 s, o site aparece sem ela -->
     <script>
-        (function () {
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-            var raiz = document.documentElement;
-            raiz.classList.add('carregando');
-            setTimeout(function () { raiz.classList.remove('carregando'); }, 2500);
-        })();
+        setTimeout(function () {
+            if (window.__orbitaOk) return;
+            document.body.classList.remove('com-abertura');
+            var a = document.querySelector('[data-abertura]');
+            if (a) a.remove();
+        }, 10000);
     </script>
 
-    <link rel="preload" as="image" href="assets/caique-hero.webp" fetchpriority="high">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://i.ibb.co" crossorigin>
     <!-- fontes sem bloquear a primeira pintura -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Geist+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Geist+Mono:wght@400;500&display=swap"></noscript>
-    <link rel="stylesheet" href="css/tokens.css">
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/sections.css">
-
-    <script type="importmap">
-    {
-        "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-            "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/index.js",
-            "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/",
-            "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.mjs"
-        }
-    }
-    </script>
-    <link rel="modulepreload" href="js/main.js">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"></noscript>
+    <link rel="stylesheet" href="./css/tokens.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/sections.css">
+    <link rel="stylesheet" href="./css/orbita.css">
+    <noscript><style>.com-abertura .nav, .com-abertura .hero__conteudo { visibility: visible !important; } body.com-abertura { overflow: auto !important; } .abertura { display: none !important; }</style></noscript>
 </head>
-<body>
+<body class="com-abertura">
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
     <canvas class="palco" aria-hidden="true" data-palco></canvas>
+
+    <!-- abertura: olho-relógio (some sozinha; o conteúdo já está no DOM por baixo) -->
+    <div class="abertura" data-abertura>
+        <header class="abertura__topo">
+            <span class="abertura__marca">caíque<span>.</span></span>
+            <p class="abertura__hora mono"><span class="abertura__rotulo">Brasília</span> <time data-hora>--:--</time></p>
+        </header>
+        <div class="sr-only" role="progressbar" aria-label="Carregando o site" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progresso></div>
+        <button class="abertura__pular" type="button" data-pular>Pular animação <span aria-hidden="true">→</span></button>
+        <p class="sr-only" aria-live="polite" data-anuncio></p>
+    </div>
+
 
     <!-- NAV -->
     <header class="nav" data-nav>
@@ -97,7 +98,7 @@
 
         <!-- HERO -->
         <section class="hero" id="inicio" aria-labelledby="hero-titulo" data-hero>
-            <img class="hero__foto" src="assets/caique-hero.webp" alt="Retrato de Caíque Alonso" width="700" height="710" fetchpriority="high" decoding="async" data-hero-foto>
+            <p class="sr-only">Ao fundo, um globo de pontos gira devagar, com Brasília marcada e a hora local ao lado.</p>
 
             <div class="hero__conteudo" data-hero-texto>
                 <p class="hero__eyebrow" data-entra>Desenvolvedor de landing pages</p>
@@ -121,6 +122,9 @@
                 </div>
             </div>
         </section>
+
+        <!-- Brasília: rótulo que acompanha o marcador do globo -->
+        <p class="globo__marco mono" aria-hidden="true" data-marco><span class="globo__ponto"></span>Brasília <time data-marco-hora>--:--</time></p>
 
         <!-- FAIXA: projetos entregues (no lugar de logos de clientes) -->
         <section class="faixa" aria-labelledby="faixa-titulo">
@@ -190,6 +194,59 @@
             <div class="lente-vidro" aria-hidden="true" data-lente-vidro><div class="lente-vidro__conteudo" data-lente-conteudo></div></div>
         </section>
 
+        <!-- VITRINE: os mesmos projetos em tela cheia (a lista acima é o arquivo) -->
+        <section class="vitrine" id="vitrine" aria-labelledby="vitrine-titulo" data-vitrine>
+            <div class="vitrine__palco" data-vitrine-palco>
+                <header class="vitrine__topo">
+                    <h2 class="vitrine__titulo" id="vitrine-titulo">Vitrine</h2>
+                    <p class="vitrine__contador mono" aria-hidden="true"><span data-vitrine-atual>01</span> / 03</p>
+                </header>
+                <div class="vitrine__rolo" aria-hidden="true" data-vitrine-rolo></div>
+                <ol class="vitrine__lista" data-vitrine-lista>
+                <li class="vitrine__item" data-vitrine-item>
+                    <a class="vitrine__link" href="https://espacomotivaacao.netlify.app/" target="_blank" rel="noopener">
+                        <figure class="vitrine__quadro">
+                            <img src="https://i.ibb.co/HT0hfPRK/Captura-de-tela-2026-03-28-212042.png" alt="" width="1440" height="900" loading="lazy" decoding="async">
+                        </figure>
+                        <span class="vitrine__legenda">
+                            <span class="vitrine__num mono">01</span>
+                            <span class="vitrine__nome">Espaço MotivaAção</span>
+                            <span class="vitrine__meta mono">Psicopedagogia · 2026</span>
+                            <span class="vitrine__ver">Ver site <span aria-hidden="true">↗</span></span>
+                        </span>
+                    </a>
+                </li>
+                <li class="vitrine__item" data-vitrine-item>
+                    <a class="vitrine__link" href="https://medemarcenaria.netlify.app/" target="_blank" rel="noopener">
+                        <figure class="vitrine__quadro">
+                            <img src="https://i.ibb.co/mV9h6fqc/Captura-de-tela-2026-03-28-210550.png" alt="" width="1440" height="900" loading="lazy" decoding="async">
+                        </figure>
+                        <span class="vitrine__legenda">
+                            <span class="vitrine__num mono">02</span>
+                            <span class="vitrine__nome">Mede Marcenaria</span>
+                            <span class="vitrine__meta mono">Marcenaria · 2026</span>
+                            <span class="vitrine__ver">Ver site <span aria-hidden="true">↗</span></span>
+                        </span>
+                    </a>
+                </li>
+                <li class="vitrine__item" data-vitrine-item>
+                    <a class="vitrine__link" href="https://emilylopesportfoliofotografia.netlify.app/" target="_blank" rel="noopener">
+                        <figure class="vitrine__quadro">
+                            <img src="https://i.ibb.co/B5HNGsWr/Captura-de-tela-2026-03-28-211221.png" alt="" width="1440" height="900" loading="lazy" decoding="async">
+                        </figure>
+                        <span class="vitrine__legenda">
+                            <span class="vitrine__num mono">03</span>
+                            <span class="vitrine__nome">Emily Lopes Fotografia</span>
+                            <span class="vitrine__meta mono">Fotografia · 2026</span>
+                            <span class="vitrine__ver">Ver site <span aria-hidden="true">↗</span></span>
+                        </span>
+                    </a>
+                </li>
+                </ol>
+                <div class="vitrine__progresso" aria-hidden="true"><span data-vitrine-barra></span></div>
+            </div>
+        </section>
+
         <!-- SERVIÇOS -->
         <section class="servicos" id="servicos" aria-labelledby="servicos-titulo">
             <div class="cabeca">
@@ -232,11 +289,11 @@
         </section>
 
         <!-- SOBRE -->
-        <section class="sobre" id="sobre" aria-labelledby="sobre-titulo">
+        <section class="sobre" id="sobre" aria-labelledby="sobre-titulo" data-sobre>
             <p class="sobre__fundo" aria-hidden="true">Sobre</p>
             <div class="sobre__grade">
                 <figure class="sobre__foto">
-                    <img src="https://i.ibb.co/qLGzsQvd/eusembgnew.png" alt="Retrato de Caíque Alonso" width="800" height="1000" loading="lazy" decoding="async">
+                    <img src="./assets/caique-hero.webp" alt="Retrato de Caíque Alonso" width="700" height="710" loading="lazy" decoding="async" data-sobre-foto>
                     <h2 class="sobre__nome" id="sobre-titulo">Caíque <span class="destaque">Alonso</span></h2>
                 </figure>
                 <div class="sobre__texto">
@@ -353,6 +410,6 @@
         </a>
     </div>
 
-    <script type="module" src="js/main.js"></script>
+    <script type="module" src="./js/main.js"></script>
 </body>
 </html>

@@ -22,7 +22,6 @@
     --lens-line: var(--iris-claro);
 
     --sans: 'Figtree', 'Onest', system-ui, sans-serif;
-    --serif: 'Instrument Serif', 'Gambetta', serif;
     --mono: 'Geist Mono', ui-monospace, monospace;
 
     --h1: clamp(2.6rem, 1rem + 3.9vw, 5.25rem);

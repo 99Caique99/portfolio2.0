@@ -1,23 +1,4 @@
-/* Protótipo Órbita: abertura por cima do site, rótulo de Brasília e seção provisória */
-body.com-abertura { overflow: hidden; }
-.abertura { z-index: 50; pointer-events: none; }
-.abertura > * { pointer-events: auto; }
-.abertura.saiu { display: none; }
-.com-abertura .nav, .com-abertura .hero__conteudo { visibility: hidden; }
-
-.globo__marco {
-    position: fixed; left: 0; top: 0; z-index: 1; margin: 0;
-    display: flex; align-items: center; gap: .55em;
-    font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--nevoa);
-    pointer-events: none; opacity: 0; will-change: transform, opacity;
-}
-.globo__marco time { color: var(--papel); }
-.globo__ponto { width: 18px; height: 1px; background: var(--iris-claro); opacity: .7; }
-
-.hero { cursor: grab; }
-.hero.arrastando { cursor: grabbing; }
-.hero a, .hero button { cursor: pointer; }
-
+/* Protótipo Órbita: só a seção provisória (o resto está em css/orbita.css) */
 .proxima {
     min-height: 90vh; display: grid; align-content: center; gap: 14px;
     padding: 0 var(--pad); max-width: 900px;
@@ -26,31 +7,4 @@ body.com-abertura { overflow: hidden; }
 .proxima__rotulo { color: var(--latao); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; margin: 0; }
 .proxima__titulo { font-size: var(--h2); font-weight: 600; letter-spacing: -.04em; line-height: 1; margin: 0; }
 .proxima__texto { color: var(--nevoa); max-width: 42ch; margin: 0; }
-
-.sr-only-focusable:focus { position: static; width: auto; height: auto; clip: auto; }
-
-/* abertura (mesmos estilos do protótipo do olho) */
-.mono { font-family: var(--mono); font-feature-settings: 'tnum' 1, 'zero' 1; }
-.abertura { position: fixed; inset: 0; transition: opacity .5s var(--ease); }
-.abertura__topo {
-    position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center;
-    padding: clamp(16px, 3vw, 32px) clamp(20px, 4vw, 48px);
-}
-.abertura__marca { font-weight: 600; font-size: 1.15rem; letter-spacing: -.02em; }
-.abertura__marca span { color: var(--iris-claro); }
-.abertura__hora { margin: 0; font-size: .78rem; letter-spacing: .08em; color: var(--nevoa); text-transform: uppercase; }
-.abertura__hora time { color: var(--papel); margin-left: .5em; }
-.abertura__pular { opacity: 0; transition: opacity .35s; }
-.abertura__pular:hover { background: var(--iris-claro); border-color: var(--iris-claro); color: var(--noite); }
-.abertura__pular:focus-visible { outline: 2px solid var(--iris-claro); outline-offset: 4px; }
-.abertura__pular span { display: inline-block; margin-left: .35em; transition: transform .3s var(--ease); }
-.abertura__pular:hover span { transform: translateX(3px); }
-.abertura.saindo { opacity: 0; }
-@media (max-width: 640px) { .abertura__pular { bottom: 24px; } }
-
-
-/* ---------- Sobre: a foto do Caíque, colorida, com o globo de fundo ---------- */
 .sobre { padding: clamp(80px, 12vw, 160px) var(--pad); }
-.sobre__foto img { filter: none; }
-.sobre__foto img { filter: drop-shadow(0 0 32px rgba(61, 123, 255, .22)); }
-@media (min-width: 900px) { .sobre__foto { order: 2; } }

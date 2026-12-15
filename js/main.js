@@ -1,17 +1,17 @@
 /* ==========================================================================
-   Boot do site: nav, menu do celular, Lenis (só pointer: fine), hero
+   Boot do site: nav, menu do celular, Lenis (só pointer: fine), Órbita (abertura + globo)
    ========================================================================== */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger.js';
-import { HERO, LINKS } from './config.js';
-import { montarHero } from './hero/hero.js';
+import { LINKS } from './config.js';
+import { montarOrbita } from './orbita.js';
+import { initVitrine } from './sections/vitrine.js';
 import { initProjetos } from './sections/projetos.js';
 import { initServicos } from './sections/servicos.js';
 import { initFaixa, initManifesto, initSobre, initScores, initDepoimentos, initRodape } from './sections/secoes.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const raiz = document.documentElement;
 const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fino = window.matchMedia('(pointer: fine)').matches;
 let lenis = null;
@@ -28,7 +28,7 @@ function initLinks() {
 
 /* ---------- Lenis: só com mouse; no toque, scroll nativo ---------- */
 async function initLenis() {
-    if (reduzido || !fino) return;
+    if (reduzido || !fino || new URLSearchParams(location.search).has('capture')) return;
     try {
         const { default: Lenis } = await import('lenis');
         lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 });
@@ -105,13 +105,26 @@ async function iniciar() {
     initAncoras();
     await initLenis();
     const ctx = { reduzido };
-    for (const init of [initFaixa, initManifesto, initProjetos, initServicos, initScores, initSobre, initDepoimentos, initRodape]) {
+    // o globo começa a carregar já (a abertura espera por ele)
+    const orbita = montarOrbita({
+        // visibilidade do globo de fundo em cada trecho do site
+        fundos: [
+            { alvo: '#inicio', visivel: 1 },
+            { alvo: '.manifesto', visivel: 0.7 },
+            { alvo: '#projetos', visivel: 0.35 },
+            { alvo: '#vitrine', visivel: 0.15 },
+            { alvo: '#servicos', visivel: 0.2 },
+            { alvo: '#metodo', visivel: 0.35 },
+            { alvo: '#sobre', visivel: 1 },
+            { alvo: '#contato', visivel: 0.3 },
+            { alvo: '.final', visivel: 0.55 }
+        ]
+    });
+    for (const init of [initFaixa, initManifesto, initProjetos, initVitrine, initServicos, initScores, initSobre, initDepoimentos, initRodape]) {
         try { init(ctx); } catch (e) { console.error('[secao]', init.name, e); }
     }
-    const cena = await montarHero({ config: HERO, reduzido });
-    if (!cena) raiz.classList.add('sem-webgl');
-    raiz.classList.remove('carregando');
-    window.__hero = cena;
+    window.__site = await orbita;
+    ScrollTrigger.refresh();
 }
 
 iniciar();

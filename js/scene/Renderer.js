@@ -32,7 +32,7 @@ export class Palco {
         this.globo = null;
         this.hero = null;
         // valores animados (GSAP ou scroll)
-        this.v = { chegada: 0, fundo: 0, fadeOlho: 0 };
+        this.v = { chegada: 0, fundo: 0, fadeOlho: 0, visivel: 1 };
         this.visivel = true;
         this._tempo = 0;
         this._ant = performance.now();
@@ -89,8 +89,8 @@ export class Palco {
         cam.setViewOffset(this.W, this.H, this.W / 2 - cx, this.H / 2 - cy, this.W, this.H);
         cam.updateProjectionMatrix();
         this.globo.uScaleH.value = cam.projectionMatrix.elements[5] * this.H / 2;
-        this.globo.uAlpha.value = lerp(1, b.alpha, f) * clamp01(this.v.chegada * 1.4);
-        this.globo.uEstrelas.uAlpha.value = lerp(1, 0.5, f);
+        this.globo.uAlpha.value = lerp(1, b.alpha, f) * clamp01(this.v.chegada * 1.4) * this.v.visivel;
+        this.globo.uEstrelas.uAlpha.value = lerp(1, 0.5, f) * (0.4 + 0.6 * this.v.visivel);
     }
 
     iniciar() {
